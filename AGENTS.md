@@ -121,6 +121,12 @@ Every change that touches the UI starts by reading the matching skill under
 a view and its test, a crash or an upgrade. The skill answers which widget and
 how — before a layout is composed by hand.
 
+### Code explains itself
+
+A comment states the reason in place, in the code's own words. Code cites no
+ADR, spec or doc: the decision lives in the document and its behaviour in a
+test; the comment carries the reason the reader needs here.
+
 ### Tests catch regressions
 
 A test does not prove the code runs; it turns red when you break it. So a test is
