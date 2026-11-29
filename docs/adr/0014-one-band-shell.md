@@ -37,15 +37,15 @@ ADR 0010 把窗口定成四件套：轨道 240 + 顶栏 60 + 子导航 44 + 状�
 
 ### 三区弹性
 
-顶栏是一条 `ui.Toolbar`（一个 tab stop、尾部控件自动进溢出菜单），里面三区：
+顶栏是一条 `ui.Toolbar`（尾部控件自动进溢出菜单），里面三区：
 
 | 区 | 内容 | 布局 |
 |---|---|---|
-| 左 | 品牌方标 + `Remit`，点击回今日 | `Shrink(0)`，内容靠左 |
-| 中 | 六个区域，带计数徽章；以后加的区域、插件页入口也在这里 | `Grow(1)`、`Basis(0)`，**组内居中**（`Justify(Center)`） |
-| 右 | 搜索（`⌘K`）+ `⋯`（插件页、导入、设置等全局动作） | `Shrink(0)`，内容靠右 |
+| 左 | 品牌方标 + `Remit`，点击回今日 | `Grow(1)`、`Basis(0)`，内容靠左 |
+| 中 | 六个区域，带计数徽章；以后加的区域、插件页入口也在这里 | `Shrink(1)`、`MinWidth(0)`，按内容宽，**组内居中**（`Justify(Center)`） |
+| 右 | 搜索（`⌘K`）+ `⋯`（插件页、导入、设置等全局动作） | `Grow(1)`、`Basis(0)`，内容靠右 |
 
-左右两区同权吸收剩余空间（`Grow(1)`、`Basis(0)`），所以中区组在窗口里精确居中；加一个区域只让中区变宽，左右两区各让一半，视觉重心不动。中区是一个横向 `ui.ScrollHorizontal`（两侧与底部的滚动条隐藏）：内容窄于中区时 tab 组居中，超出时横向滚动，键盘聚焦的 tab 自动滚进视野；不换行、不压窄控件、不为顶栏新增断点。
+左右两区同权吸收剩余空间（`Grow(1)`、`Basis(0)`），中区只按内容宽、放不下时才收缩（`Shrink(1)`、`MinWidth(0)`），所以放得下时 tab 组在窗口里精确居中；加一个区域只让中区变宽，左右两区各让一半，视觉重心不动。中区是一个横向 `ui.ScrollHorizontal`（两侧与底部的滚动条隐藏）：内容窄于中区时 tab 组居中，超出时横向滚动，键盘聚焦的 tab 自动滚进视野；不换行、不压窄控件、不为顶栏新增断点。
 
 区域项仍由 `ui.TabsBase` 提供键盘（整条一个 tab stop，←→ / Home / End），项的内容是「标签 + `ui.Badge`」，宽度由内容决定，**不写每项宽度的常量**。选中态沿用设计语言的 Mark 浅底 + 强调色字，下划线只在中区这条轨道内，不横贯窗口。
 
@@ -79,7 +79,7 @@ ADR 0010 把窗口定成四件套：轨道 240 + 顶栏 60 + 子导航 44 + 状�
 - **加页面**：`pages.go` 加一条记录；页内 tab 由 `pagesOf(area)` 派生，顶栏不动。
 - **加插件页**：只改 `contributes.pages`；`⋯` 的分组、命令面板与深链接自动有它，外壳不动。
 - **加动作**：页面自己的动作画在页面头的动作位，与内容同 measure；只有跨页面的全局动作（搜索、插件页、导入）进顶栏右侧。
-- 页面拿到的 `c.Size()` 就是舞台；页面**不得**再减轨道、顶栏或任何外壳宽度（删掉 `screens/recall/cards.go` 里两处 `RailWidth` / `RailCollapsed` 的补偿）。
+- 页面不再从 `c.Size()` 里减任何外壳宽度（删掉 `screens/recall/cards.go` 里两处 `RailWidth` / `RailCollapsed` 的补偿）；顶栏只影响高度，由舞台的 `Grow(1)` 承担。
 
 ## 理由
 
@@ -95,7 +95,7 @@ ADR 0010 把窗口定成四件套：轨道 240 + 顶栏 60 + 子导航 44 + 状�
 - `internal/ui/shell`：删 `rail.go`、`subnav.go`、`status.go`；`shell.go` 缩成「顶栏 + 舞台」，`topbar.go` 重写成三区；`Deps` 去掉 `Crumbs` / `OnCrumb` / `Status`，`State` 去掉 `Folded`；`Areas` / `Pages` 保留为数据入口。
 - `internal/ui`：`stageWidth` 返回窗口宽（或删除）；`view.go` 的 shell 依赖与 `window.go` 的文档动作随切片刻；`pages.go` 的页面记录不变。
 - `internal/ui/kit`：新增 `PageTabs`（tab + 计数 + 下划线动效，内部用 `ui.TabsBase`；注释列明查过哪些组件）。
-- 焦点顺序变为：顶栏（区域）→ 页内 tab → 舞台（文档依次是编辑器 / 沟槽 / 面板）→ 浮层；状态行不再存在。
+- 焦点顺序变为：顶栏 → 页内 tab → 舞台（文档依次是编辑器 / 沟槽 / 面板）→ 浮层；状态行不再存在。
 - 文档更新：`docs/ui-layout-rules.md` §2/§3、`docs/specs/ui.md` §1/§2/§4、`docs/specs/ui-inventory.md` 的 Shell 行；ADR 0010 的 Status 追加本文。
 - 测试：轨道相关测试随轨道删除或改判——
   - `TestPaperKeepsItsMeasureAt1024` 保留：760 的列在任何外壳下都不缩。
