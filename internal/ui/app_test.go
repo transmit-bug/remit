@@ -12,7 +12,7 @@ import (
 	"github.com/transmit-bug/remit/locales"
 )
 
-// The six areas are one key each, in rail order, and each key lands on that
+// The six areas are one key each, in bar order, and each key lands on that
 // area's page: its own first page, with its own name in the path.
 func TestAreaShortcutsSwitchAreas(t *testing.T) {
 	msgs := locales.In("en")
@@ -47,8 +47,8 @@ func TestAreaShortcutsSwitchAreas(t *testing.T) {
 				if !tt.HasText(area.want) {
 					t.Fatalf("Cmd+%v did not show %s: missing %q; texts %q", area.key, area.area, area.want, tt.Texts())
 				}
-				if got := a.railChoice(); string(got) != snake(area.area) && area.area != msgs.AreaToday() {
-					t.Fatalf("the rail is on %q after Cmd+%v, want %q", got, area.key, area.area)
+				if got := a.areaChoice(); string(got) != snake(area.area) && area.area != msgs.AreaToday() {
+					t.Fatalf("the bar is on %q after Cmd+%v, want %q", got, area.key, area.area)
 				}
 				if area.page != "" && !tt.HasText(area.page) {
 					t.Errorf("%s did not open on its %q page; texts %q", area.area, area.page, tt.Texts())
@@ -77,8 +77,9 @@ func TestMinimumSizeControls(t *testing.T) {
 	tt := ui.NewTester(a.View, 720, 520)
 	settle(tt)
 
-	// The frame fits: the rail's areas, the path and the page's own controls.
-	for _, label := range []string{"Today", "Write", "Read", "Recall", "Stats", "Settings", "Search actions", "More"} {
+	// The frame fits: the area menu and the page's own controls.
+	msgs := locales.In("en")
+	for _, label := range []string{msgs.AreaNav(), "Search actions", "More"} {
 		assertControl(t, tt, 720, 520, label)
 	}
 
@@ -143,23 +144,20 @@ func TestMinimumSizeControls(t *testing.T) {
 	}
 }
 
-// The frame fits the smallest window: the rail's areas, the bar's controls and
-// the page's, and the folded rail still switches areas by pointer.
+// The frame fits the smallest window: the bar's areas and controls, and the
+// page's; the area tabs still switch by pointer.
 func TestAppBarAtMinimumSize(t *testing.T) {
 	a, _ := newTestApp(t)
 	tt := ui.NewTester(a.View, 720, 520)
 	settle(tt)
 
 	msgs := locales.In("en")
-	for _, label := range []string{
-		Name, msgs.AreaToday(), msgs.AreaWrite(), msgs.AreaRead(), msgs.AreaRecall(),
-		msgs.AreaStats(), msgs.AreaSettings(), msgs.More(), msgs.Path(),
-	} {
+	for _, label := range []string{Name, msgs.AreaNav(), msgs.More()} {
 		assertControl(t, tt, 720, 520, label)
 	}
 
-	// Folded, an area shows no label: the pointer finds it by its accessible
-	// name, and choosing it still switches the area.
+	// The narrow bar is one area menu; every area is in it, and choosing one
+	// still switches the page.
 	for _, area := range []struct {
 		name string
 		want string
@@ -169,17 +167,15 @@ func TestAppBarAtMinimumSize(t *testing.T) {
 		{msgs.AreaSettings(), msgs.SettingsAppearanceLead()},
 		{msgs.AreaWrite(), msgs.NewNote()},
 	} {
-		info, ok := tt.Access(area.name)
-		if !ok {
-			t.Fatalf("%q is not on the rail; texts %q", area.name, tt.Texts())
+		if err := tt.Click(msgs.AreaNav()); err != nil {
+			t.Fatalf("the area menu is not clickable: %v", err)
 		}
-		tt.ClickAt(info.Bounds.X+info.Bounds.W/2, info.Bounds.Y+info.Bounds.H/2)
+		if err := tt.ChooseMenuItem(area.name); err != nil {
+			t.Fatalf("the area menu has no %q: %v", area.name, err)
+		}
 		tt.Advance(320 * time.Millisecond) // the page's entrance
 		if !tt.HasText(area.want) {
-			t.Fatalf("the rail did not switch to %s: missing %q; texts %q", area.name, area.want, tt.Texts())
-		}
-		if info.Bounds.X+info.Bounds.W > 720 || info.Bounds.Y+info.Bounds.H > 520 {
-			t.Errorf("%q is outside the window: %+v", area.name, info.Bounds)
+			t.Fatalf("the bar did not switch to %s: missing %q; texts %q", area.name, area.want, tt.Texts())
 		}
 	}
 

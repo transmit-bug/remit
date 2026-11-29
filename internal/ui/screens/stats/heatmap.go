@@ -11,7 +11,6 @@ import (
 // heatmapPage is S37: the past half year as one calendar, the three numbers
 // that frame it, and the sentence that says where the days come from.
 func heatmapPage(c *ui.Context, s State, msgs locales.Messages, tk design.Tokens) {
-	pageHead(c, tk, msgs.StatsHeat(), msgs.StatsHeatSub())
 
 	ui.Row(c).FillWidth().Wrap().Gap(tk.SpaceXL).AlignItems(ui.Start).Children(func() {
 		kit.StatDetail(c, msgs.StatsWeeks(len(s.Heat)), msgs.StatsRange(),

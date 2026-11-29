@@ -19,6 +19,7 @@ import (
 // this hands it the snapshot and the writes.
 func (a *App) typesView(c *ui.Context) {
 	cardtypes.View(c, &a.types, cardtypes.Deps{
+		Pages:      a.pageNav(c, areaRecall),
 		Types:      func() []cardtypes.Type { return a.typeList },
 		SaveType:   a.saveType,
 		DeleteType: a.deleteType,

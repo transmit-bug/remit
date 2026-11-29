@@ -41,6 +41,7 @@ func (a *App) recallScopeView(c *ui.Context) {
 // and one function per thing the user can do, each run here on the UI thread.
 func (a *App) recallDeps(c *ui.Context) recall.Deps {
 	return recall.Deps{
+		Pages:       a.pageNav(c, areaRecall),
 		Rows:        func() []recall.NoteRow { return a.recallRows },
 		Counts:      func() queue.Counts { return a.recallCounts },
 		Scope:       func() queue.Scope { return a.reviewScope },
@@ -466,7 +467,10 @@ func (a *App) cardTableView(c *ui.Context) {
 // cardTableDeps is what the card table asks of the app: the rows, the facets and
 // the writes, each run here on the UI thread.
 func (a *App) cardTableDeps(c *ui.Context) recall.CardsDeps {
+	w, _ := c.Size()
 	return recall.CardsDeps{
+		Stage:        a.stageWidth(w),
+		Pages:        a.pageNav(c, areaRecall),
 		Rows:         func() []recall.CardRow { return a.cardRows },
 		Total:        func() int { return a.cardTotal },
 		Facets:       func() []recall.FacetGroup { return a.cardFacets },
@@ -751,6 +755,7 @@ func (a *App) cardFacetsOf() []recall.FacetGroup {
 // presetsView draws the library's presets page.
 func (a *App) presetsView(c *ui.Context) {
 	recall.PresetsView(c, &a.presets, recall.PresetsDeps{
+		Pages:        a.pageNav(c, areaRecall),
 		SetPresets:   a.setPresets,
 		ResetPresets: a.resetPresets,
 	})
@@ -805,7 +810,10 @@ func (a *App) resetPresets(c *ui.Context) {
 
 // historyView draws the review history page.
 func (a *App) historyView(c *ui.Context) {
-	recall.HistoryView(c, &a.history, recall.HistoryDeps{Open: a.openHistoryEvent})
+	recall.HistoryView(c, &a.history, recall.HistoryDeps{
+		Pages: a.pageNav(c, areaRecall),
+		Open:  a.openHistoryEvent,
+	})
 }
 
 // loadHistory derives today's history and the week's table from the live log.
@@ -940,6 +948,7 @@ func (a *App) relinkPageBlocks(query string) []relink.BlockRow {
 // writes a lost or frozen card carries.
 func (a *App) relinkPageDeps(c *ui.Context) relink.PageDeps {
 	return relink.PageDeps{
+		Pages:  a.pageNav(c, areaRecall),
 		Lost:   func() []relink.CardRow { return a.lostCards },
 		Frozen: func() []relink.CardRow { return a.frozenCards },
 		Blocks: a.relinkPageBlocks,

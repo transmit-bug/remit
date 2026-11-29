@@ -140,7 +140,7 @@ basic / cloze 卡面逐字冻结（缝 5）。
 
 ## 8. 入口
 
-阅读与复习是六个区域里的两个：入口是「读」区的队列页与「忆」区的队列页，轨道与子导航常驻计数。阅读会话与复习会话全屏接管，`Esc` 回到进入处的控件。阅读队列为 0 时页面显示空态，并给出下一步。命令面板另有「阅读队列」与「加入阅读队列」两条命令，后者作用于笔记本里打开的笔记——任意笔记都能进队列，入口就在用户已经在的地方。
+阅读与复习是六个区域里的两个：入口是「读」区的队列页与「忆」区的队列页，区域栏与页面 tab 带计数。阅读会话与复习会话全屏接管，`Esc` 回到进入处的控件。阅读队列为 0 时页面显示空态，并给出下一步。命令面板另有「阅读队列」与「加入阅读队列」两条命令，后者作用于笔记本里打开的笔记——任意笔记都能进队列，入口就在用户已经在的地方。
 
 ## 9. agent API
 
@@ -183,7 +183,7 @@ basic / cloze 卡面逐字冻结（缝 5）。
 | `internal/ui/screens/reading/` | 阅读会话屏 |
 | `internal/ui/screens/read/` | 读区的队列页与归档页 |
 | `internal/ui/reading.go` | `Deps` 的实现、摘录、`loadReading` |
-| `internal/ui/area.go` | 六区、子导航与页面落点 |
+| `internal/ui/area.go` | 六区、页内 tab 与页面落点 |
 | `internal/ui/view.go` | 舞台按页面表分发 |
 | `internal/ui/window.go` | 读态键位 |
 | `internal/agentapi/server.go` | 阅读路由与 `readingJSON` |
@@ -205,7 +205,7 @@ basic / cloze 卡面逐字冻结（缝 5）。
 | 9 | 跳过不产生失败记录 | `Advance(false)`，无日志 | `TestReadingSkipAndRemove` |
 | 10 | 移出阅读队列 | `dropped` 事件 | `TestReadingQueueIsMembership`、`TestReadingSkipAndRemove` |
 | 11 | 读区与忆区各有一个队列页 | `screens/read` 队列页；页面表 | `TestQueuePageListsWhatsDue` |
-| 12 | 入口看到「N 篇待读」 | 轨道 / 子导航计数 | `TestQueuePageListsWhatsDue`、`TestQueuePageActions` |
+| 12 | 入口看到「N 篇待读」 | 区域栏 / 页面 tab 计数 | `TestQueuePageListsWhatsDue`、`TestQueuePageActions` |
 | 13 | 一键跳到编辑态 | `Deps.EditNote` / `M` | `TestActionsReachTheApp` |
 | 14 | 摘录出现在原文反链 | 链接索引（标题匹配） | `TestExcerptMakesAChildNote`、`TestExcerptFromTheReadingScreen` |
 | 15 | 阅读量并入热力图与预测 | 同一份日志 + `ForecastAll` | `TestReadingJoinsTheHeatmapAndForecast`（`internal/core/stats`） |

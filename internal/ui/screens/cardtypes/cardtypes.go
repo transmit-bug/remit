@@ -15,6 +15,7 @@ import (
 	"github.com/transmit-bug/remit/internal/core"
 	"github.com/transmit-bug/remit/internal/core/template"
 	"github.com/transmit-bug/remit/internal/ui/design"
+	"github.com/transmit-bug/remit/internal/ui/kit"
 	"github.com/transmit-bug/remit/locales"
 )
 
@@ -57,6 +58,8 @@ func New() State { return State{Row: -1, split: design.NotesColumnWidth} }
 // Deps is what the page asks of the app: the types it lists, and the two writes
 // the store owns. Each runs on the UI thread.
 type Deps struct {
+	// Pages are the recall area's pages as this page draws them under its head.
+	Pages kit.PageNav
 	// Types is this library's card types, with how many cards reference each.
 	Types func() []Type
 	// SaveType writes a type, minting the ID of a new one and rewriting the
@@ -88,6 +91,7 @@ func View(c *ui.Context, s *State, d Deps) {
 
 	ui.Column(c).Grow(1).FillWidth().Padding(tk.SpaceXL).Gap(tk.SpaceL).Children(func() {
 		pageHead(c, tk, msgs.TypesTitle(), msgs.TypesBody())
+		d.Pages.Draw(c, tk)
 		if len(types) == 0 {
 			emptyTypes(c, tk, msgs)
 			return

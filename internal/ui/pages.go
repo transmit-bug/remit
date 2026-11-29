@@ -28,7 +28,7 @@ const (
 )
 
 // page is one place the window can be, declared once. The route, the
-// sub-navigation, the breadcrumb, the rail and a link's landing all read these
+// page tabs and a link's landing all read these
 // rather than each keeping a list of its own, so adding a page is one record
 // here and one view function.
 type page struct {
@@ -40,12 +40,12 @@ type page struct {
 	view  func(a *App, c *ui.Context) // draws the page
 	load  func(a *App)                // derives what the page reads; nil when nothing is derived
 	// detail is a place entered from a page — the document of a note — rather
-	// than one the area's sub-navigation offers.
+	// than one the area's page tabs offer.
 	detail bool
 }
 
 // pageTable is every page the window has, in the order its area's
-// sub-navigation reads. An area with no pages of its own — today, and a page a
+// page tabs read. An area with no pages of its own — today, and a page a
 // plugin contributed — is not here: today is the area itself, and a plugin page
 // is a group of its own.
 //
@@ -173,7 +173,7 @@ func init() {
 			label: func(m locales.Messages) string { return m.OverviewPage() },
 			form:  formPaper,
 			view: func(a *App, c *ui.Context) {
-				screenstats.View(c, screenstats.Overview, a.stats, a.statsDeps())
+				screenstats.View(c, screenstats.Overview, a.stats, a.statsDeps(c))
 			},
 			load: func(a *App) { a.loadStats() },
 		},
@@ -182,7 +182,7 @@ func init() {
 			label: func(m locales.Messages) string { return m.StatsHeat() },
 			form:  formPaper,
 			view: func(a *App, c *ui.Context) {
-				screenstats.View(c, screenstats.HeatmapPage, a.stats, a.statsDeps())
+				screenstats.View(c, screenstats.HeatmapPage, a.stats, a.statsDeps(c))
 			},
 			load: func(a *App) { a.loadStats() },
 		},
@@ -191,7 +191,7 @@ func init() {
 			label: func(m locales.Messages) string { return m.StatsForecastTitle() },
 			form:  formPaper,
 			view: func(a *App, c *ui.Context) {
-				screenstats.View(c, screenstats.ForecastPage, a.stats, a.statsDeps())
+				screenstats.View(c, screenstats.ForecastPage, a.stats, a.statsDeps(c))
 			},
 			load: func(a *App) { a.loadStats() },
 		},
@@ -256,7 +256,7 @@ func init() {
 	}
 }
 
-// pagesOf is an area's pages in the order its sub-navigation shows them,
+// pagesOf is an area's pages in the order its page tabs show them,
 // leaving out a place entered from a page.
 func pagesOf(area areaID) []page {
 	var out []page
@@ -268,7 +268,7 @@ func pagesOf(area areaID) []page {
 	return out
 }
 
-// pageOf is the page at a place, whether or not the sub-navigation offers it.
+// pageOf is the page at a place, whether or not the page tabs offer it.
 func pageOf(area areaID, sub subID) (page, bool) {
 	for _, p := range pageTable {
 		if p.area == area && p.sub == sub {
@@ -308,5 +308,7 @@ func pageOfName(area areaID, name string) (page, bool) {
 // settingsView draws the settings page the preferences were last synced to:
 // every settings page is one screen that reads where it is from the state.
 func (a *App) settingsView(c *ui.Context) {
-	screensettings.View(c, &a.prefs, a.settingsDeps())
+	d := a.settingsDeps()
+	d.Pages = a.pageNav(c, areaSettings)
+	screensettings.View(c, &a.prefs, d)
 }

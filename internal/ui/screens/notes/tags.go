@@ -37,6 +37,7 @@ func TagsView(c *ui.Context, s *State, d Deps) {
 				ui.Text(c, msgs.WriteTagsHint("#tag")).
 					FontSize(tk.TypeLabel).TextColor(tk.TextMuted)
 			})
+			d.Pages.Draw(c, tk)
 			if len(tags) == 0 {
 				kit.Empty(c, "quote", msgs.WriteTagsEmpty(), func() {
 					ui.Button(c, msgs.NewNote()).MinHeight(tk.Control).

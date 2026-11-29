@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -10,37 +11,6 @@ import (
 	"github.com/transmit-bug/remit/internal/ui/design"
 	"github.com/transmit-bug/remit/locales"
 )
-
-// The rail is the frame's fixed column: the whole width while the window has
-// room for its labels, the icon strip at the smallest window the app opens at.
-// A rail that folded at the wrong width would take the stage's room without
-// saying so.
-func TestTheRailKeepsItsWidth(t *testing.T) {
-	msgs := locales.In("en")
-	for _, size := range windowSizes {
-		t.Run(size.name, func(t *testing.T) {
-			a, _ := newTestApp(t)
-			tt := ui.NewTester(a.View, size.w, size.h)
-			settle(tt)
-
-			nav, ok := tt.Find(msgs.AreaNav())
-			if !ok {
-				t.Fatalf("the rail has no box; texts %q", tt.Texts())
-			}
-			want := design.RailWidth
-			if size.w <= int(design.BreakpointNarrow) {
-				want = design.RailCollapsed
-			}
-			// The sidebar insets its rows inside the rail's own column.
-			if inset := nav.W - want; inset < -design.SpaceM || inset > 0 {
-				t.Errorf("the rail is %v wide, want about %v", nav.W, want)
-			}
-			if nav.X != 0 {
-				t.Errorf("the rail starts at %v, not at the window's edge", nav.X)
-			}
-		})
-	}
-}
 
 // The paper keeps its measure however wide the window gets: a document is read
 // in a column of its own, not spread across the stage, and its room beside the
@@ -69,9 +39,10 @@ func TestThePaperKeepsItsMeasure(t *testing.T) {
 	}
 }
 
-// The status line is the window's last row, under the stage, at the window's
-// own height: a document says where its words went there, not inside the paper.
-func TestTheStatusLineIsTheWindowsLastRow(t *testing.T) {
+// The document's status is its own caption, inside the paper under the title:
+// what the note holds, where the reader is and that it is stored. The frame
+// draws no line under the stage.
+func TestTheDocumentCaptionCarriesItsStatus(t *testing.T) {
 	msgs := locales.In("en")
 	for _, size := range windowSizes {
 		t.Run(size.name, func(t *testing.T) {
@@ -81,35 +52,41 @@ func TestTheStatusLineIsTheWindowsLastRow(t *testing.T) {
 			notesMode(t, a, tt)
 			openNote(t, tt, "Memory and recall")
 
-			line, ok := tt.Find(msgs.StatusLine())
+			body, ok := tt.Find(msgs.NoteBody())
 			if !ok {
-				t.Fatalf("the document has no status line; texts %q", tt.Texts())
+				t.Fatalf("the paper is missing; texts %q", tt.Texts())
 			}
-			if want := design.StatusbarHeight; line.H > want+1 {
-				t.Errorf("the status line is %v tall, want at most %v", line.H, want)
+			for _, want := range []string{msgs.ParagraphCount(3), msgs.CardCount(2), msgs.Saved()} {
+				part, ok := tt.Find(want)
+				if !ok {
+					t.Fatalf("the paper's caption lost %q; texts %q", want, tt.Texts())
+				}
+				if part.Y+part.H > body.Y+1 {
+					t.Errorf("%q is at %v, below the paper's first line at %v", want, part.Y, body.Y)
+				}
+				if part.X < body.X-1 || part.X+part.W > body.X+body.W+1 {
+					t.Errorf("%q is outside the paper: %+v in %+v", want, part, body)
+				}
 			}
-			if bottom := float32(size.h); line.Y+line.H > bottom+1 || line.Y+line.H < bottom-1 {
-				t.Errorf("the status line ends at %v, want the window's %v", line.Y+line.H, bottom)
-			}
-			if _, ok := tt.Find(msgs.Saved()); !ok {
-				t.Errorf("the saved state is not in the status line; texts %q", tt.Texts())
+			if _, ok := tt.Find(msgs.StatusLine()); ok {
+				t.Errorf("the frame still draws a status band; texts %q", tt.Texts())
 			}
 		})
 	}
 }
 
-// The line belongs to the document: every other area leaves it to the frame,
-// where it is not drawn at all rather than drawn empty.
-func TestOtherAreasShowNoStatusLine(t *testing.T) {
+// No page has a status band: a document's words live in its caption, and every
+// other page leaves that row unbuilt rather than drawn empty.
+func TestNoStatusBandAnywhere(t *testing.T) {
 	msgs := locales.In("en")
 	a, _ := newTestApp(t)
 	tt := ui.NewTester(a.View, 1024, 720)
 	settle(tt)
-	for _, area := range []areaID{areaToday, areaRead, areaRecall, areaStats, areaSettings} {
-		a.setArea(area, 0)
+	for _, area := range []areaID{areaToday, areaWrite, areaRead, areaRecall, areaStats, areaSettings} {
+		a.setArea(area, defaultSub(area))
 		settle(tt)
 		if _, ok := tt.Find(msgs.StatusLine()); ok {
-			t.Errorf("%v draws the document's status line", area)
+			t.Errorf("%v draws a status band", area)
 		}
 	}
 }
@@ -167,5 +144,23 @@ func TestTheHistoryOfAnEmptyLibraryDraws(t *testing.T) {
 		if !tt.HasText(want) {
 			t.Errorf("the empty history does not draw %q; texts %q", want, tt.Texts())
 		}
+	}
+}
+
+// The caption follows the document: a word typed into the paper is counted
+// there on the next frame, without waiting for a page change.
+func TestTheDocumentCaptionFollowsTheDocument(t *testing.T) {
+	msgs := locales.In("en")
+	a, _, tt := openApp(t)
+	notesMode(t, a, tt)
+	openNote(t, tt, "Memory and recall")
+	if err := tt.Click(msgs.NoteBody()); err != nil {
+		t.Fatalf("the paper is not typeable: %v", err)
+	}
+	tt.Type(" alpha beta")
+	settle(tt)
+	words := len(strings.Fields(a.notes.Doc.Text().String()))
+	if !tt.HasText(msgs.WordCount(words)) {
+		t.Errorf("the caption does not count the paper's %d words; texts %q", words, tt.Texts())
 	}
 }

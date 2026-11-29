@@ -134,7 +134,7 @@ func TestTodayCountsMatchTheRail(t *testing.T) {
 		{msgs.TodayStatReading(), msgs.AreaRead()},
 		{msgs.TodayStatRecall(), msgs.AreaRecall()},
 	} {
-		if got, want := statValue(t, tt, stat.label), railCount(t, tt, stat.rail); got != want {
+		if got, want := statValue(t, tt, stat.label), areaTabCount(t, tt, stat.rail); got != want {
 			t.Errorf("the page says %q %s, the rail %q", got, stat.label, want)
 		}
 	}
@@ -151,7 +151,7 @@ func TestTodayCountsMatchTheRail(t *testing.T) {
 	if got := statValue(t, tt, msgs.TodayStatRecalled()); got != "1" {
 		t.Errorf("the page says %q recalled today, want the card just graded", got)
 	}
-	if got, want := statValue(t, tt, msgs.TodayStatRecall()), railCount(t, tt, msgs.AreaRecall()); got != want {
+	if got, want := statValue(t, tt, msgs.TodayStatRecall()), areaTabCount(t, tt, msgs.AreaRecall()); got != want {
 		t.Errorf("after one grade the page says %q to recall, the rail %q", got, want)
 	}
 }

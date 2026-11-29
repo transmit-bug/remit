@@ -209,3 +209,38 @@ func searchPage(t *testing.T, tt *ui.Tester, loc string) {
 		t.Fatalf("the write area has no search page: %v", err)
 	}
 }
+
+// panelFloatWidth is the narrowest the document's floating panel draws at:
+// the screen's own floor, so a narrow stage does not squeeze its rows.
+const panelFloatWidth float32 = 288
+
+// clickPageTab chooses one of a page's own tabs, not a word the page also says.
+func clickPageTab(t *testing.T, tt *ui.Tester, label string) {
+	t.Helper()
+	info, ok := tt.AccessByRole(ui.RoleTab, label)
+	if !ok {
+		t.Fatalf("no %q page tab; texts %q", label, tt.Texts())
+	}
+	tt.ClickAt(info.Bounds.X+info.Bounds.W/2, info.Bounds.Y+info.Bounds.H/2)
+}
+
+// dragDivider drags the window's splitter left (dx negative) or right.
+func dragDivider(t *testing.T, tt *ui.Tester, dx float32) {
+	t.Helper()
+	var d ui.AccessInfo
+	for _, info := range tt.AccessAll() {
+		if info.Role == ui.RoleSplitter {
+			d = info
+			break
+		}
+	}
+	if d.Bounds.W <= 0 {
+		t.Fatalf("the window has no splitter; texts %q", tt.Texts())
+	}
+	x, y := d.Bounds.X+d.Bounds.W/2, d.Bounds.Y+d.Bounds.H/2
+	tt.Press(x, y)
+	for k := 1; k <= 4; k++ {
+		tt.Move(x+dx*float32(k)/4, y)
+	}
+	tt.Release(x+dx, y)
+}

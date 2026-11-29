@@ -15,7 +15,7 @@ import (
 
 // notesDeps is what the document asks of the app: the notes and cards it reads,
 // and one function per thing the user can do, each run here on the UI thread.
-// The stage is the room the frame left the document — the window less the rail —
+// The stage is the room the frame left the document — the window —
 // which is what the panel rule is computed from.
 func (a *App) notesDeps(c *ui.Context) notes.Deps {
 	// The stage is this frame's, taken now: the screen keeps its deps across
@@ -23,14 +23,20 @@ func (a *App) notesDeps(c *ui.Context) notes.Deps {
 	w, _ := c.Size()
 	stage := a.stageWidth(w)
 	return notes.Deps{
-		Notes:      func() []notes.Note { return a.notesRows },
-		Stage:      func() float32 { return stage },
-		Backlinks:  func() []notes.Backlink { return a.backlinks },
-		Cards:      a.cardGroups,
-		Badges:     a.blockBadges,
-		Marks:      a.readMarks,
-		Inspector:  a.blockInspector,
-		Due:        func() int { return a.review.Remaining() },
+		Notes:     func() []notes.Note { return a.notesRows },
+		Stage:     func() float32 { return stage },
+		Backlinks: func() []notes.Backlink { return a.backlinks },
+		Cards:     a.cardGroups,
+		Badges:    a.blockBadges,
+		Marks:     a.readMarks,
+		Inspector: a.blockInspector,
+		Due:       func() int { return a.review.Remaining() },
+		Actions:   a.contextActions,
+		Pages:     a.pageNav(c, areaWrite),
+		Status:    func() []string { return a.docStatus(c) },
+		SavePanelShare: func(share float32) {
+			a.setPanelShare(c, share)
+		},
 		Reload:     a.reload,
 		OpenReview: func() { a.goTo(areaRecall, subRecallQueue) },
 		NewNote:    a.newNote,
@@ -523,9 +529,9 @@ func (a *App) slotMenuItems(c *ui.Context, items []contrib.MenuRef) []notes.Bloc
 	return out
 }
 
-// docStatus is the window's status line while a note is up: what the note holds,
-// where the reader is in it, and that it is stored, in the smallest type the
-// window has. Every other page leaves the line to the frame's own.
+// docStatus is the document's caption: what the note holds, where the reader
+// is in it, and that it is stored, in the smallest type the window has. It is
+// drawn inside the paper, under its title; no page leaves the line to the frame.
 func (a *App) docStatus(c *ui.Context) []string {
 	if a.area != areaWrite || a.sub != subNotes || a.notes.Draft.ID == "" {
 		return nil

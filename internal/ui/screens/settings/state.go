@@ -2,12 +2,12 @@ package settings
 
 import "github.com/egoist/mygo/ui"
 
-// Page is which of the settings pages the window shows. It is the sub-navigation's
+// Page is which of the settings pages the window shows. It is the page tabs'
 // choice, held here as the page's own copy so a frame draws one page and never
 // the others.
 type Page string
 
-// The pages, in the order the sub-navigation lists them. The card types are
+// The pages, in the order the page tabs list them. The card types are
 // not one of them: the recall area's types page owns that editor (S32).
 const (
 	PageAppearance Page = "appearance"

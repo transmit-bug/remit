@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -73,10 +74,10 @@ func TestPaperKeepsItsMeasureAt1024(t *testing.T) {
 	if want := design.PaperWidth - 2*design.Gutter; body.W > want+1 || body.W < want-1 {
 		t.Errorf("the paper's text is %v wide, want the measure's %v", body.W, want)
 	}
-	// Centred in the stage the frame left it, with the rail to its left.
+	// Centred in the stage the frame left it.
 	stage := a.stageWidth(1024)
-	left := body.X - shellRailWidth(1024, a)
-	right := stage - (body.X + body.W - shellRailWidth(1024, a))
+	left := body.X
+	right := stage - (body.X + body.W)
 	if diff := left - right; diff > 2 || diff < -2 {
 		t.Errorf("the paper leaves %v on its left and %v on its right", left, right)
 	}
@@ -98,12 +99,6 @@ func TestPaperKeepsItsMeasureAt1024(t *testing.T) {
 	if again.W != body.W || again.X != body.X {
 		t.Errorf("the panel took the paper from %+v to %+v", body, again)
 	}
-}
-
-// shellRailWidth is the rail's width in the window this frame: the stage's room
-// is the window less it.
-func shellRailWidth(w float32, a *App) float32 {
-	return w - a.stageWidth(w)
 }
 
 // panelUp is whether the note's panel shows in this window, as the top bar's
@@ -131,11 +126,11 @@ func TestPanelBecomesAnOverlayAt1024(t *testing.T) {
 	}
 	// It is a drawer at the window's edge, over the paper rather than in a
 	// column of its own: the title runs on under it.
-	drawer := float32(1024) - design.PanelWidth
+	drawer := float32(1024) - panelFloatWidth
 	if panel.X < drawer-1 {
 		t.Errorf("the drawer's own controls start at %v, left of its %v edge", panel.X, drawer)
 	}
-	if right := panel.X + panel.W; right < float32(1024)-design.PanelWidth/2 {
+	if right := panel.X + panel.W; right < float32(1024)-panelFloatWidth/2 {
 		t.Errorf("the drawer ends at %v, not at the window's edge", right)
 	}
 	title, ok := tt.Find(msgs.NoteTitle())
@@ -304,57 +299,52 @@ func TestGutterMovesAboveTheParagraphAt760(t *testing.T) {
 }
 
 // A document is a detail state of the write area, not a seventh page of it: the
-// sub-navigation has the area's six pages and never a document tab, and it goes
-// while a note is open, leaving the breadcrumb and the rail to say where the
-// user is and how to leave.
-func TestDocumentIsNotASubnavTab(t *testing.T) {
+// page-tab row has the area's six pages and never a document tab, and it goes
+// while a note is open, leaving the area tabs to say where the user is and how
+// to leave.
+func TestDocumentIsNotAPageTab(t *testing.T) {
 	msgs := locales.In("en")
 	a, tt, _ := documentOnTheNotebook(t, 1024, 720)
 
-	// The note was entered from the notes page, and leaving it goes back there.
-	if err := crumbTo(t, tt, msgs.AreaWrite()); err != nil {
-		t.Fatalf("the breadcrumb does not lead back to the area: %v", err)
+	// The note is open: its row of pages is gone, and the bar still names the
+	// area.
+	if a.sub != subNotes {
+		t.Fatalf("the helper did not open a document; on %v", a.sub)
+	}
+	if _, ok := tt.Find(msgs.DocumentPage()); ok {
+		t.Errorf("the page-tab row offers a document tab; texts %q", tt.Texts())
+	}
+	for _, page := range []string{
+		msgs.ModeNotes(), msgs.SearchPage(), msgs.WriteTagsTitle(),
+		msgs.WriteAssetsTitle(), msgs.WriteTemplatesTitle(), msgs.WriteTreeTitle(),
+	} {
+		if _, ok := tt.Find(page); ok {
+			t.Errorf("the document still shows the page %q; texts %q", page, tt.Texts())
+		}
+	}
+	if !tt.HasText(msgs.AreaNav()) {
+		t.Errorf("the bar went with the page tabs; texts %q", tt.Texts())
+	}
+
+	// The area tab leaves the document for the area's first page, and its row
+	// comes back with the six pages, never a document tab.
+	if err := tt.Click(msgs.AreaWrite()); err != nil {
+		t.Fatalf("the write area tab is not clickable: %v", err)
 	}
 	tt.Frame()
 	if a.area != areaWrite || a.sub != subNoteList {
-		t.Fatalf("the window is on %v/%v, want the notes page", a.area, a.sub)
+		t.Fatalf("the bar left the document on %v/%v, want the notes page", a.area, a.sub)
 	}
 	if _, ok := tt.Find(msgs.DocumentPage()); ok {
-		t.Errorf("the sub-navigation offers a document tab; texts %q", tt.Texts())
+		t.Errorf("the page-tab row offers a document tab; texts %q", tt.Texts())
 	}
 	for _, page := range []string{
 		msgs.ModeNotes(), msgs.SearchPage(), msgs.WriteTagsTitle(),
 		msgs.WriteAssetsTitle(), msgs.WriteTemplatesTitle(), msgs.WriteTreeTitle(),
 	} {
 		if !tt.HasText(page) {
-			t.Errorf("the sub-navigation lost the page %q; texts %q", page, tt.Texts())
+			t.Errorf("the page-tab row lost the page %q; texts %q", page, tt.Texts())
 		}
-	}
-
-	// A note opens into the document, which takes the sub-navigation's row.
-	openNote(t, tt, "Memory and recall")
-	if a.sub != subNotes {
-		t.Fatalf("opening a note left the window on %v", a.sub)
-	}
-	if !tt.HasText(msgs.DocumentPage()) {
-		t.Errorf("the breadcrumb does not name the document; texts %q", tt.Texts())
-	}
-	for _, page := range []string{msgs.SearchPage(), msgs.WriteTagsTitle(), msgs.WriteAssetsTitle()} {
-		if _, ok := tt.Find(page); ok {
-			t.Errorf("the document still shows the page %q; texts %q", page, tt.Texts())
-		}
-	}
-	if !tt.HasText(msgs.AreaNav()) {
-		t.Errorf("the rail went with the sub-navigation; texts %q", tt.Texts())
-	}
-
-	// The breadcrumb goes back to the notes page, and its row comes back.
-	if err := crumbTo(t, tt, msgs.AreaWrite()); err != nil {
-		t.Fatalf("the breadcrumb does not leave the document: %v", err)
-	}
-	tt.Frame()
-	if _, ok := tt.Find(msgs.SearchPage()); a.sub != subNoteList || !ok {
-		t.Errorf("the breadcrumb did not return to the notes page: %v, texts %q", a.sub, tt.Texts())
 	}
 }
 
@@ -443,5 +433,138 @@ func assertDocumentFills(t *testing.T, tt *ui.Tester, msgs locales.Messages, h i
 	// most 96 DIPs from the window's bottom edge.
 	if bottom := note.Y + note.H; bottom < float32(h)-96 {
 		t.Errorf("the document ends at %v, want it to take the %v-high window it is given", bottom, h)
+	}
+}
+
+// The paper is a cap, not a fixed column: at every sampled width it is
+// centered in the room the stage gave it, and its column never grows past the
+// measure. The samples are evidence, not design targets.
+func TestThePaperIsCenteredAtEverySample(t *testing.T) {
+	msgs := locales.In("en")
+	for _, w := range []int{720, 900, 1024, 1280, 1440} {
+		t.Run(fmt.Sprintf("%d", w), func(t *testing.T) {
+			a, tt, _ := documentOnTheNotebook(t, w, 720)
+			body, ok := tt.Find(msgs.NoteBody())
+			if !ok {
+				t.Fatalf("the paper is missing; texts %q", tt.Texts())
+			}
+			gutter := design.Gutter
+			if float32(w) <= design.BreakpointSmall {
+				gutter = design.GutterNarrow
+			}
+			if paper := body.W + 2*gutter; paper > design.PaperWidth+1 {
+				t.Errorf("the paper column is %v wide, past the %v measure", paper, design.PaperWidth)
+			}
+			stage := a.stageWidth(float32(w))
+			pane := stage
+			share := a.notes.PanelShare()
+			if panelUp(a, w) && stage*share/100 >= design.PaperWidth+2*design.Gutter {
+				// The panel's column is not part of the paper's stage: the
+				// paper centers in the pane its share gave it.
+				pane = stage*share/100 - design.Hairline
+			}
+			left := body.X - gutter
+			right := pane - (body.X + body.W + gutter)
+			if diff := left - right; diff > 2 || diff < -2 {
+				t.Errorf("the paper leaves %v on its left and %v on its right at %d", left, right, w)
+			}
+		})
+	}
+}
+
+// The document's panel is a proportional split: the divider moves the paper's
+// share, a double click puts it back, and the choice is remembered across page
+// changes. The splitter is one focusable control with a range to announce.
+func TestThePanelIsAProportionalSplit(t *testing.T) {
+	msgs := locales.In("en")
+	a, tt, _ := documentOnTheNotebook(t, 1440, 900)
+	if !panelUp(a, 1440) {
+		t.Fatalf("the panel is not a column at 1440; texts %q", tt.Texts())
+	}
+	divider := func() ui.AccessInfo {
+		for _, info := range tt.AccessAll() {
+			if info.Role == ui.RoleSplitter {
+				return info
+			}
+		}
+		t.Fatalf("the document draws no splitter; texts %q", tt.Texts())
+		return ui.AccessInfo{}
+	}
+	d := divider()
+	if !d.Focusable || d.Max <= d.Min {
+		t.Errorf("the splitter is not one focusable control with a range: %+v", d)
+	}
+
+	// Dragging it left gives the panel more of the room.
+	fromX, toX, y := d.Bounds.X+d.Bounds.W/2, d.Bounds.X+d.Bounds.W/2-200, d.Bounds.Y+d.Bounds.H/2
+	tt.Press(fromX, y)
+	for k := 1; k <= 4; k++ {
+		tt.Move(fromX+(toX-fromX)*float32(k)/4, y)
+	}
+	tt.Release(toX, y)
+	settle(tt)
+	share := a.notes.PanelShare()
+	if share >= 75 || share < 55 {
+		t.Fatalf("dragged 200 DIPs left, the paper takes %v%%, want below 75 and still a column", share)
+	}
+	if int(share+0.5) != a.settings.PanelShare {
+		t.Errorf("the settings hold %d%%, the document shows %v%%", a.settings.PanelShare, share)
+	}
+	if moved := divider().Bounds.X; moved > fromX-100 {
+		t.Errorf("the divider moved to %v, want the drag to have taken it left of %v", moved, fromX-100)
+	}
+
+	// A double click puts the default share back.
+	d = divider()
+	tt.ClickAt(d.Bounds.X+d.Bounds.W/2, d.Bounds.Y+d.Bounds.H/2)
+	tt.ClickAt(d.Bounds.X+d.Bounds.W/2, d.Bounds.Y+d.Bounds.H/2)
+	settle(tt)
+	if got := a.notes.PanelShare(); got != 75 {
+		t.Errorf("the double click left the paper at %v%%, want 75", got)
+	}
+	if a.settings.PanelShare != 75 {
+		t.Errorf("the settings hold %d%%, want the reset 75", a.settings.PanelShare)
+	}
+
+	// Leaving the document for its list and coming back keeps the share.
+	if err := tt.Click(msgs.AreaWrite()); err != nil {
+		t.Fatalf("the write area tab is not clickable: %v", err)
+	}
+	settle(tt)
+	openNote(t, tt, "Memory and recall")
+	if got := a.notes.PanelShare(); got != 75 {
+		t.Errorf("the share moved to %v%% across pages, want 75", got)
+	}
+}
+
+// The paper's share is a preference: a drag survives a restart, and the panel
+// is a column again on a stage that holds the share.
+func TestThePanelShareIsRemembered(t *testing.T) {
+	dir, data := t.TempDir(), t.TempDir()
+	seedLibrary(t, dir)
+	a := NewApp(Options{LibraryDir: dir, DataDir: data})
+	tt := ui.NewTester(a.View, 1440, 900)
+	settle(tt)
+	notesMode(t, a, tt)
+	openNote(t, tt, "Memory and recall")
+
+	dragDivider(t, tt, -120)
+	settle(tt)
+	share := a.notes.PanelShare()
+	if a.settings.PanelShare != int(share+0.5) {
+		t.Fatalf("the settings hold %d%%, the document shows %v%%", a.settings.PanelShare, share)
+	}
+	a.close()
+
+	next := NewApp(Options{LibraryDir: dir, DataDir: data})
+	tt = ui.NewTester(next.View, 1440, 900)
+	settle(tt)
+	notesMode(t, next, tt)
+	openNote(t, tt, "Memory and recall")
+	if got := next.notes.PanelShare(); got != float32(next.settings.PanelShare) {
+		t.Errorf("the restart reads %v%%, want the saved %d%%", got, next.settings.PanelShare)
+	}
+	if _, ok := tt.Find(locales.In("en").Close()); !ok {
+		t.Errorf("the remembered share did not open the panel as a column; texts %q", tt.Texts())
 	}
 }

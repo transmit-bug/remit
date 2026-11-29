@@ -450,7 +450,7 @@ func (a *App) pagePayload(ref contrib.PageRef) map[string]any {
 
 // openPage shows a contributed page: what its last load left, or its skeleton,
 // and the job that asks for the page's data, run off this frame. The place is
-// what remembers it, so back, a session's return and the rail all land on that
+// what remembers it, so back, a session's return and the area bar all land on that
 // page rather than on whichever one the runtime entered last.
 func (a *App) openPage(c *ui.Context, ref contrib.PageRef) {
 	if ref.Page.ID == "" {

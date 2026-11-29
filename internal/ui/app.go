@@ -34,7 +34,6 @@ import (
 	"github.com/transmit-bug/remit/internal/ui/screens/start"
 	screenstats "github.com/transmit-bug/remit/internal/ui/screens/stats"
 	screenToday "github.com/transmit-bug/remit/internal/ui/screens/today"
-	"github.com/transmit-bug/remit/internal/ui/shell"
 	"github.com/transmit-bug/remit/internal/update"
 )
 
@@ -93,7 +92,7 @@ type App struct {
 	due     []core.ID      // today's queue, as the last reload derived it
 
 	mode             mode
-	area             areaID          // which area the rail shows as chosen
+	area             areaID          // which area the bar shows as chosen
 	sub              subID           // which of its pages; subNone when it has none
 	plugin           contrib.PageRef // the page a plugin contributed, when that is the place; zero for an area's page
 	back             []place         // where back returns to, most recent last
@@ -200,10 +199,6 @@ type App struct {
 	// anim counts how often each moment played: a screen change, a panel
 	// opening. A counter that moves replays its preset.
 	anim animState
-	// shell is the frame's own state: what the user folded, which survives the
-	// page behind it changing.
-	shell shell.State
-
 	// settingsDir is where settings.json lives, empty when the app keeps no
 	// settings; defaultLibrary is <Documents>/Remit, resolved once.
 	settingsDir    string

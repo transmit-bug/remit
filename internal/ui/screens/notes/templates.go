@@ -36,6 +36,7 @@ func TemplatesView(c *ui.Context, s *State, d Deps) {
 						OnClick(func() { d.NewNote(c) })
 				}
 			})
+			d.Pages.Draw(c, tk)
 			if len(templates) == 0 {
 				kit.Empty(c, "file-text", msgs.WriteTemplatesEmpty(), func() {
 					if d.NewNote == nil {

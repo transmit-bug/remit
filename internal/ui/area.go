@@ -7,7 +7,7 @@ import (
 )
 
 // areaID is which of the workbench's areas the window shows: what kind of work
-// the user came to do. It is the primary navigation and the rail's subject.
+// the user came to do. It is the primary navigation and the area bar's subject.
 type areaID uint8
 
 const (
@@ -17,7 +17,7 @@ const (
 	areaRecall
 	areaStats
 	areaSettings
-	// areaPlugin is a page a plugin contributed. It is a rail item of its own,
+	// areaPlugin is a page a plugin contributed. It is an area of its own,
 	// under the plugin pages group.
 	areaPlugin
 )
@@ -30,10 +30,10 @@ const (
 	subNone subID = iota
 	// subNotes is the document: a note open, written in or read whole. It is a
 	// detail state of the write area rather than one of its pages — a note is
-	// entered from the notes list and left by the breadcrumb — so the
-	// sub-navigation does not show it.
+	// entered from the notes list and left by Back — so the
+	// page tabs do not show it.
 	subNotes
-	// The write area's pages, which its sub-navigation shows.
+	// The write area's pages, which its page tabs show.
 	subNoteList
 	subSearch
 	subTags
@@ -94,7 +94,7 @@ func defaultSub(area areaID) subID {
 // state, which hides the area's pages and gives the stage their height.
 func (a *App) documentOpen() bool { return a.area == areaWrite && a.sub == subNotes }
 
-// areaName is the area as the plugin contract and the rail read it: a stable,
+// areaName is the area as the plugin contract and the area bar read it: a stable,
 // lowercase id.
 func areaName(area areaID) shell.Area {
 	switch area {
@@ -114,8 +114,8 @@ func areaName(area areaID) shell.Area {
 	return shell.Area("plugin")
 }
 
-// areaLabel is the area's name in this frame's language: the rail's word and
-// the breadcrumb's segment.
+// areaLabel is the area's name in this frame's language: the area bar's word and
+// the area bar's word.
 func areaLabel(msgs locales.Messages, area areaID) string {
 	switch area {
 	case areaToday:
@@ -184,7 +184,7 @@ func (a *App) setSub(sub subID) {
 }
 
 // place is where the window is: an area's page, or the page a plugin
-// contributed. Both producers answer one value, so back, the rail, the breadcrumb
+// contributed. Both producers answer one value, so back, the area bar
 // and the frame's dispatch read the place rather than keeping a second copy of
 // it — and two plugin pages are two places, which the area and its page id alone
 // could not say.
@@ -198,7 +198,7 @@ type place struct {
 func (a *App) here() place { return place{a.area, a.sub, a.plugin} }
 
 // same reports whether two places are one. A plugin page is compared by the id
-// navigation names it, which is what the rail and the breadcrumb spell.
+// navigation names it, which is what the area bar spells.
 func (p place) same(q place) bool {
 	return p.area == q.area && p.sub == q.sub && pageArea(p.plugin) == pageArea(q.plugin)
 }
@@ -334,7 +334,7 @@ func (a *App) syncMode() {
 }
 
 // takingOver reports whether the screen takes the window whole: a session hides
-// the rail, the top bar, the sub-navigation and the status line, so that the card
+// the area bar and the page tabs, so that the card
 // or the note is all the user sees.
 func (a *App) takingOver() bool {
 	return a.lib != nil && !a.start && a.openErr == nil && a.session != sessionNone

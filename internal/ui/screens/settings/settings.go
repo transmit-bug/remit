@@ -14,6 +14,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/transmit-bug/remit/internal/ui/design"
+	"github.com/transmit-bug/remit/internal/ui/kit"
 	"github.com/transmit-bug/remit/locales"
 )
 
@@ -23,6 +24,8 @@ import (
 // store. A nil function leaves its control out rather than panicking; the pages
 // say when this build has no service behind one.
 type Deps struct {
+	// Pages are the settings pages as this page draws them under its head.
+	Pages kit.PageNav
 	// SetAppearance chooses the look, and SetPaperWidth the document paper's
 	// width in DIPs. Both are the app's preferences, not the library's.
 	SetAppearance func(*ui.Context, string)
@@ -106,6 +109,7 @@ func View(c *ui.Context, s *State, d Deps) {
 			ui.Column(c).FillWidth().MaxWidth(tk.SettingsWidth).Gap(tk.SpaceL).Children(func() {
 				ui.Text(c, pageTitle(msgs, page)).FontSize(tk.TypeH1).Bold()
 				ui.Text(c, pageLead(msgs, page)).FontSize(tk.TypeLabel).TextColor(tk.TextMuted)
+				d.Pages.Draw(c, tk)
 				ui.Form(c, func() {
 					switch page {
 					case PageReview:
@@ -136,7 +140,7 @@ func View(c *ui.Context, s *State, d Deps) {
 	}
 }
 
-// pageTitle is one page's name, the word the sub-navigation shows and the
+// pageTitle is one page's name, the word the page tabs show and the
 // heading the page repeats.
 func pageTitle(msgs locales.Messages, page Page) string {
 	switch page {

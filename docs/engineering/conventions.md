@@ -23,6 +23,17 @@ the issue tracker; this file says how code is written, gated and merged.
   read the store (today `screens/recall/presets.go` does); record the exception
   rather than adding a second write path.
 
+## Docs and numbers
+
+- A doc records the decision and the shape; it does not pin the implementation. A number in
+  a doc — a width, a height, a breakpoint, a sample window — is a reference or a default
+  unless it is a named semantic token in `internal/ui/design`. Code and its tests are
+  authoritative; a PR may change a number without waiting for the doc first.
+- State layout as a relation, not as a sample: a cap (`MaxWidth`), a minimum, a `Grow`/`Shrink`,
+  a `Split` share, a scroll. When a sample is useful, say it is a sample.
+- An accepted ADR fixes the decision, not every number in it; defaults in an ADR are cited as
+  defaults.
+
 ## Tests
 
 - `internal/core` is covered by table-driven tests: inputs and outputs, no

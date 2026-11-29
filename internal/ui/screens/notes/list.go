@@ -83,6 +83,7 @@ func ListView(c *ui.Context, s *State, d Deps) {
 		arrive := kit.Stagger(page, "notes-list")
 		page.Children(func() {
 			listHead(c, tk, msgs, total, cards, d)
+			d.Pages.Draw(c, tk)
 			reload = listToolbar(c, s, tk, msgs)
 			switch {
 			case total == 0 && !s.narrowed():

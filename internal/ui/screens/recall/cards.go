@@ -241,6 +241,11 @@ func (s *CardsState) Chosen(rows []CardRow) []core.ID { return chosenRows(rows, 
 // derived, the reload a query, a filter or a sort asks for, and the writes a
 // row and the bulk bar carry. Each runs on the UI thread.
 type CardsDeps struct {
+	// Stage is the room the frame gave the page, in DIPs: the page computes its
+	// columns from this, never from the window less a frame's own columns.
+	Stage float32
+	// Pages are the recall area's pages as this page draws them under its head.
+	Pages kit.PageNav
 	// Rows are the cards the query and filter found, in the sort's order.
 	Rows func() []CardRow
 	// Total is how many cards the query matches, which is the page's badge.
@@ -293,7 +298,7 @@ func CardsView(c *ui.Context, s *CardsState, d CardsDeps) {
 	before := s.Sort
 	reload, open, picked := false, -1, pick{}
 	chosen := chosenRows(rows, s)
-	wide := stageWidth(c, tk) >= design.FilterPaneWidth+tk.TableFloor
+	wide := d.Stage >= design.FilterPaneWidth+tk.TableFloor
 	if s.pane <= 0 {
 		s.pane = tk.FilterPaneWidth
 	}
@@ -301,6 +306,7 @@ func CardsView(c *ui.Context, s *CardsState, d CardsDeps) {
 	ui.Column(c).Grow(1).FillWidth().AlignItems(ui.Center).Padding(tk.SpaceXL).Children(func() {
 		ui.Column(c).FillWidth().MaxWidth(tk.BrowseWidth).Grow(1).Gap(tk.SpaceM).Children(func() {
 			pageHead(c, tk, msgs.RecallCardsTitle(), msgs.RecallCardsBody(), d.Total())
+			d.Pages.Draw(c, tk)
 
 			ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(tk.SpaceS).Children(func() {
 				field := ui.SearchField(c, &s.Query).
@@ -340,7 +346,7 @@ func CardsView(c *ui.Context, s *CardsState, d CardsDeps) {
 						emptyCards(c, tk, msgs, s.Query != "")
 						return
 					}
-					table(c, s, tk, msgs, rows, d, &open, tableRoom(c, wide, tk))
+					table(c, s, tk, msgs, rows, d, &open, tableRoom(d.Stage, wide, tk))
 				})
 			}
 			if wide {
@@ -394,16 +400,6 @@ func pageHead(c *ui.Context, tk design.Tokens, title, body string, count int) {
 			ui.Badge(c, strconv.Itoa(count))
 		}
 	})
-}
-
-// stageWidth is the room the page has beside the rail: the card table's filter
-// pane only shows when the table still has its measure next to it.
-func stageWidth(c *ui.Context, tk design.Tokens) float32 {
-	w, _ := c.Size()
-	if w <= design.BreakpointNarrow {
-		return w - tk.RailCollapsed
-	}
-	return w - tk.RailWidth
 }
 
 // columnsMenu is the columns switch: every column of the table, ticked while it
@@ -719,17 +715,11 @@ func cardColumns(tk design.Tokens, msgs locales.Messages) []ui.TableColumn {
 // own page names it, and the lapse count last because it is what "hard" means.
 var foldOrder = []string{columnNote, columnInterval, columnStatus, columnType, columnLapses}
 
-// tableRoom is the width the table itself gets: what the window holds beside
-// the rail, less the page's padding and, when it stands as a column, the filter
-// rail beside it.
-func tableRoom(c *ui.Context, wide bool, tk design.Tokens) float32 {
-	w, _ := c.Size()
-	room := w - 2*tk.SpaceXL
-	if w > design.BreakpointNarrow {
-		room -= tk.RailWidth
-	} else {
-		room -= tk.RailCollapsed
-	}
+// tableRoom is the width the table itself gets: the room the page was given,
+// less the page's padding and, when it stands as a column, the filter rail
+// beside it.
+func tableRoom(stage float32, wide bool, tk design.Tokens) float32 {
+	room := stage - 2*tk.SpaceXL
 	if wide {
 		room -= tk.FilterPaneWidth
 	}

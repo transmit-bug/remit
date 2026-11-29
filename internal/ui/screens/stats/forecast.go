@@ -12,7 +12,6 @@ import (
 // today, the busiest day and tomorrow named above the bars — and the sentence
 // that says why a reading note and a card stand on one schedule.
 func forecastPage(c *ui.Context, s State, msgs locales.Messages, tk design.Tokens) {
-	pageHead(c, tk, msgs.StatsForecastTitle(), msgs.StatsForecastSub())
 
 	total := 0
 	for _, day := range s.Forecast {

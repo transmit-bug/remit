@@ -31,6 +31,15 @@ func (a *App) overflowMenu(c *ui.Context, menu *ui.Menu) {
 	if menu.Item(msgs.OpenSettings()).Chosen() {
 		a.openSettings()
 	}
+	if pages := a.visiblePages(); len(pages) > 0 {
+		menu.Separator()
+		for _, page := range pages {
+			title := a.pluginText(c, page.Plugin, string(page.Page.Title))
+			if menu.Item(title).Chosen() {
+				a.openPage(c, page)
+			}
+		}
+	}
 	items := a.contributionMenuItems("toolbar.overflow", "note.overflow")
 	if len(items) > 0 {
 		menu.Separator()
@@ -43,9 +52,8 @@ func (a *App) overflowMenu(c *ui.Context, menu *ui.Menu) {
 }
 
 // contextActions are the controls that belong to the page on screen: the
-// document's ways of looking at it, and its panel. Every other page leaves the
-// bar to the frame's own controls, so the bar never offers an action the page
-// does not have.
+// document's ways of looking at it, and its panel. The document draws them in
+// its own header; every other page leaves the bar to the frame's controls.
 func (a *App) contextActions(c *ui.Context, tk design.Tokens) {
 	msgs := m(c)
 	if !a.documentOpen() {
@@ -138,9 +146,9 @@ func weight(chosen bool, on, off int) int {
 // so its key works before one is open; with no library the rest has no action
 // yet.
 //
-// The digits are the areas, in rail order: Today, Write, Read, Recall, Stats,
+// The digits are the areas, in bar order: Today, Write, Read, Recall, Stats,
 // Settings. They are the window's primary navigation from the keyboard, as the
-// rail is with the pointer.
+// bar is with the pointer.
 func (a *App) shortcuts(c *ui.Context) {
 	c.OnShortcut(ui.Cmd, ui.KeyComma, func() { a.openSettings() })
 	// The keyboard map is the app's, not the library's: it works before one is

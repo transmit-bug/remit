@@ -143,7 +143,7 @@ func dailyRow(c *ui.Context, tk design.Tokens, msgs locales.Messages, s *State, 
 
 // counts is the day in three numbers: the notes to read, the cards to recall,
 // and how many were recalled today. They are the queues' own numbers, so they
-// move with the rail's badges and with the day's work.
+// move with the area bar's badges and with the day's work.
 func counts(c *ui.Context, tk design.Tokens, msgs locales.Messages, s *State, entries []queue.Entry) {
 	reading, recall := 0, 0
 	for _, entry := range entries {

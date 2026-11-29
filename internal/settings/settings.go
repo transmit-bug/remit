@@ -36,6 +36,15 @@ const (
 	DefaultPaperWidth = 760
 )
 
+// The paper's share of the document when its panel is a column, in percent:
+// what the divider starts at and what a double click puts back. The range is
+// what the split can show with both panes readable.
+const (
+	PanelShareMin     = 30
+	PanelShareMax     = 90
+	DefaultPanelShare = 75
+)
+
 // RecentLimit is how many libraries the start view remembers: the ones a user
 // moves between, without the list growing into a second library of its own.
 const RecentLimit = 5
@@ -70,6 +79,9 @@ type Settings struct {
 	// PaperWidth is the document paper's measure in DIPs; zero means
 	// DefaultPaperWidth.
 	PaperWidth int `json:"paper_width,omitempty"`
+	// PanelShare is the paper's share of the document when its panel is a
+	// column, in percent; zero means DefaultPanelShare.
+	PanelShare int `json:"panel_share,omitempty"`
 	// SavedFilters are the recall queue's filters the user kept, by their stable
 	// id: a chip on the queue page, and no card data, so it belongs to the app
 	// rather than to a library.
@@ -148,6 +160,19 @@ func (s Settings) PaperMeasure() int {
 		return min(max(s.PaperWidth, PaperWidthMin), PaperWidthMax)
 	}
 	return s.PaperWidth
+}
+
+// PanelSharePercent is the paper's share of the document when its panel is a
+// column: what the user dragged to, kept inside the split's range, or the
+// default while they have set none.
+func (s Settings) PanelSharePercent() int {
+	if s.PanelShare < PanelShareMin || s.PanelShare > PanelShareMax {
+		if s.PanelShare == 0 {
+			return DefaultPanelShare
+		}
+		return min(max(s.PanelShare, PanelShareMin), PanelShareMax)
+	}
+	return s.PanelShare
 }
 
 // HotkeyAccelerator is the shortcut the app binds: the one the user chose, or

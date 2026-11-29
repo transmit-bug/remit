@@ -56,6 +56,7 @@ func AssetsView(c *ui.Context, s *State, d Deps) {
 						OnClick(func() { d.ImportAssets(c) })
 				}
 			})
+			d.Pages.Draw(c, tk)
 			if len(assets) == 0 {
 				kit.Empty(c, "file-text", msgs.WriteAssetsEmpty(), func() {
 					if d.ImportAssets == nil {

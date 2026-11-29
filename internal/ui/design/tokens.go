@@ -50,12 +50,6 @@ type Tokens struct {
 
 	// The paper and the frame around it.
 	PaperWidth, Gutter, GutterNarrow, FrameHeight, BarHeight float32
-	// SubnavHeight and StatusbarHeight are the two rows the frame adds under
-	// the top bar and below the stage.
-	SubnavHeight, StatusbarHeight float32
-	// RailWidth is the navigation rail open, RailCollapsed the strip it folds
-	// to; PanelWidth is a document's side panel.
-	RailWidth, RailCollapsed, PanelWidth float32
 	// The page measures the full-window screens share; SummaryWidth is a
 	// dialog's, as wide as a short page's sentence, and BoardWidth the column a
 	// board page takes for its graph.
@@ -126,8 +120,6 @@ func NewTokens(base *ui.Theme) Tokens {
 
 		PaperWidth: PaperWidth, Gutter: Gutter, GutterNarrow: GutterNarrow,
 		FrameHeight: FrameHeight, BarHeight: BarHeight,
-		SubnavHeight: SubnavHeight, StatusbarHeight: StatusbarHeight,
-		RailWidth: RailWidth, RailCollapsed: RailCollapsed, PanelWidth: PanelWidth,
 		ListWidth: ListWidth, SettingsWidth: SettingsWidth,
 		BrowseWidth: BrowseWidth, WelcomeWidth: WelcomeWidth,
 		SummaryWidth:     SummaryWidth,

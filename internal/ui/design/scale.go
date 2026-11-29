@@ -65,8 +65,6 @@ const (
 	// MessageWidth is a short page's sentence and action.
 	SummaryWidth float32 = 520
 	MessageWidth float32 = 520
-	// PanelWidth is a document's side panel: outline or backlinks.
-	PanelWidth float32 = 288
 	// NotesColumnWidth is the master column of a two-pane working page — the
 	// card types — until its divider moves; the user's drag is remembered.
 	NotesColumnWidth float32 = 260
@@ -101,20 +99,13 @@ const (
 	// in — before, this one, after — so their texts start on one line.
 	SourceLabelWidth float32 = 76
 
-	// The frame: a rail, a top bar, a sub-navigation and a status line around
-	// the stage. RailWidth is the rail open, RailCollapsed the icon strip it
-	// folds to below BreakpointNarrow.
-	RailWidth     float32 = 240
-	RailCollapsed float32 = 64
-	// FrameHeight is the window's top bar, SubnavHeight the area's pages,
-	// StatusbarHeight the line under the stage, BarHeight the format bar.
-	FrameHeight     float32 = 60
-	SubnavHeight    float32 = 44
-	StatusbarHeight float32 = 30
-	BarHeight       float32 = 44
+	// The frame: one top bar around the stage, and the format bar over the
+	// paper.
+	FrameHeight float32 = 52
+	BarHeight   float32 = 44
 
-	// The window's two breaks: at or below Narrow the rail folds, at or below
-	// Small the paper tightens.
+	// The window's two breaks: at or below Narrow the area bar becomes a menu,
+	// at or below Small the paper tightens.
 	BreakpointNarrow float32 = 980
 	BreakpointSmall  float32 = 760
 

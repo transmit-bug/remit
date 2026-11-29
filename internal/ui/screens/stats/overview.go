@@ -21,7 +21,6 @@ const unknown = "—"
 // own sections. It is read-only: nothing on it writes, so nothing on it is a
 // control but the plugins' buttons.
 func overviewPage(c *ui.Context, s State, d Deps, msgs locales.Messages, tk design.Tokens) {
-	pageHead(c, tk, msgs.StatsTitle(), msgs.StatsOverviewSub())
 	numbers(c, s, msgs, tk)
 	productionSection(c, s, msgs, tk)
 	calendarSection(c, s, msgs, tk)

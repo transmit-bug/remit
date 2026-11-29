@@ -46,6 +46,9 @@ const plotHeight float32 = 150
 // and run one. A page never calls a plugin: the items are read from the index,
 // and a command runs off the frame like any other contribution.
 type Deps struct {
+	// Pages are the statistics area's pages as this page draws them under its
+	// head.
+	Pages kit.PageNav
 	// Items is the slot's items in drawing order, one section per plugin.
 	Items []contrib.MenuRef
 	// PluginText resolves one of a plugin's own messages in the frame's
@@ -63,6 +66,15 @@ func View(c *ui.Context, page Page, s State, d Deps) {
 	ui.Scroll(c).Grow(1).Children(func() {
 		ui.Column(c).FillWidth().AlignItems(ui.Center).Padding(tk.SpaceXL).Children(func() {
 			ui.Column(c).FillWidth().MaxWidth(tk.PaperWidth).Gap(tk.SpaceXL).Children(func() {
+				switch page {
+				case HeatmapPage:
+					pageHead(c, tk, msgs.StatsHeat(), msgs.StatsHeatSub())
+				case ForecastPage:
+					pageHead(c, tk, msgs.StatsForecastTitle(), msgs.StatsForecastSub())
+				default:
+					pageHead(c, tk, msgs.StatsTitle(), msgs.StatsOverviewSub())
+				}
+				d.Pages.Draw(c, tk)
 				switch page {
 				case HeatmapPage:
 					heatmapPage(c, s, msgs, tk)

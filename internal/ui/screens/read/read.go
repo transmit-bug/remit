@@ -19,7 +19,7 @@ import (
 )
 
 // Page is which of the area's two pages is up. The app sets it from the page the
-// sub-navigation chose, so the page on screen and the page the rail names are one.
+// page tab chose, so the page on screen and the page the tab names are one.
 type Page uint8
 
 const (
@@ -85,6 +85,8 @@ func (s *State) Show(page Page) { s.Page = page }
 // "today" is measured against, and what the user can do with a note. Each runs
 // on the UI thread; the app does the reading and the writing.
 type Deps struct {
+	// Pages are the read area's pages as this page draws them under its head.
+	Pages kit.PageNav
 	// Queue is the notes due to read now, in the order the session reads them.
 	Queue func() []Item
 	// Archive is the notes that left the queue for good, in the two sections the
@@ -136,6 +138,8 @@ func View(c *ui.Context, s *State, d Deps) {
 					queueActions(c, tk, msgs, len(items), d)
 				}
 			})
+
+			d.Pages.Draw(c, tk)
 
 			switch {
 			case s.Err != "":

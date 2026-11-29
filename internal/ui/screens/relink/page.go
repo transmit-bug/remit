@@ -49,6 +49,8 @@ func NewPage() PageState { return PageState{Lost: -1, BlockRow: -1} }
 // PageDeps is what the page asks of the app: the three lists it derived, and
 // the four writes a lost or frozen card carries. Each runs on the UI thread.
 type PageDeps struct {
+	// Pages are the recall area's pages as this page draws them under its head.
+	Pages kit.PageNav
 	// Lost are the cards whose block is gone and which kept no snapshot.
 	Lost func() []CardRow
 	// Frozen are the cards that stopped following their block.
@@ -79,6 +81,7 @@ func PageView(c *ui.Context, s *PageState, d PageDeps) {
 		ui.Column(c).FillWidth().AlignItems(ui.Center).Padding(tk.SpaceXL).Children(func() {
 			ui.Column(c).FillWidth().MaxWidth(tk.BrowseWidth).Gap(tk.SpaceL).Children(func() {
 				head(c, s, tk, msgs, lost, blocks)
+				d.Pages.Draw(c, tk)
 				if len(lost) == 0 && len(frozen) == 0 {
 					kit.Empty(c, "unlink", msgs.RecallRelinkEmpty(), func() {
 						ui.Text(c, msgs.RecallRelinkEmptyBody()).FontSize(tk.TypeUI).

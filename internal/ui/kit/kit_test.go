@@ -1,6 +1,7 @@
 package kit_test
 
 import (
+	"fmt"
 	"testing"
 	"time"
 
@@ -254,5 +255,48 @@ func TestProgressRatioDividesItsWidth(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+// Page tabs are one row that scrolls sideways inside the measure it is given:
+// more pages than fit keep the row's height (no wrap), stay inside the window,
+// and the last page is still reachable by scrolling to it.
+func TestPageTabsScrollSidewaysInsideTheirRoom(t *testing.T) {
+	tabs := make([]kit.PageTab, 12)
+	for i := range tabs {
+		tabs[i] = kit.PageTab{
+			ID:    fmt.Sprintf("page-%d", i+1),
+			Label: fmt.Sprintf("Page %d of the area", i+1),
+			Count: i + 1,
+		}
+	}
+	chosen := ""
+	tt := at(t, false, func(c *ui.Context) {
+		ui.Column(c).Width(240).Padding(design.SpaceS).Children(func() {
+			kit.PageTabs(c, design.NewTokens(c.Theme()), "Pages", tabs, tabs[0].ID,
+				func(id string) { chosen = id })
+		})
+	}, 360, 200)
+
+	list, ok := tt.Access("Pages")
+	if !ok {
+		t.Fatalf("the tab list has no accessible name; texts %q", tt.Texts())
+	}
+	if list.Bounds.H > design.ControlHeight+1 {
+		t.Errorf("the tabs are %v tall: they wrapped", list.Bounds.H)
+	}
+	if list.Bounds.X < 0 || list.Bounds.X+list.Bounds.W > 360+1 {
+		t.Errorf("the tabs leave the window: %+v", list.Bounds)
+	}
+
+	if err := tt.Click("Page 12 of the area"); err != nil {
+		tt.Scroll(120, list.Bounds.Y+list.Bounds.H/2, 2000, 0)
+		tt.Advance(300 * time.Millisecond)
+		if err := tt.Click("Page 12 of the area"); err != nil {
+			t.Fatalf("the sideways scroll never reached the last page: %v", err)
+		}
+	}
+	if chosen != "page-12" {
+		t.Errorf("the sideways scroll never reached the last page; chose %q, texts %q", chosen, tt.Texts())
 	}
 }

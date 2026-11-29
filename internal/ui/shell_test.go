@@ -11,95 +11,22 @@ import (
 	"github.com/transmit-bug/remit/locales"
 )
 
-// The rail is 240 wide with its labels while there is room, and the icon strip
-// at 64 once the window reaches BreakpointNarrow: at that width the labels are
-// gone, the areas still name themselves to the pointer that rests on them, and
-// the counts stay.
-func TestRailCollapsesBelow980(t *testing.T) {
-	a, _ := newTestApp(t)
-	tt := ui.NewTester(a.View, 1200, 720)
-	settle(tt)
-	msgs := locales.In("en")
-
-	rail := func() ui.Rect {
-		t.Helper()
-		info, ok := tt.Access(msgs.AreaNav())
-		if !ok {
-			t.Fatalf("the rail has no tree of its own; texts %q", tt.Texts())
-		}
-		return info.Bounds
-	}
-
-	if got := rail().W; got < design.RailWidth-2 || got > design.RailWidth {
-		t.Fatalf("the open rail is %v wide, want %v", got, design.RailWidth)
-	}
-	wide := areaItem(t, tt, msgs.AreaRecall()).Bounds.W
-	if wide < design.SpaceXL*4 {
-		t.Fatalf("the open rail's item is %v wide, too narrow to hold its label", wide)
-	}
-
-	tt.SetSize(int(design.BreakpointNarrow), 720)
-	tt.Frame()
-	if got := rail().W; got < design.RailCollapsed-2 || got > design.RailCollapsed {
-		t.Fatalf("the rail at %v is %v wide, want %v", design.BreakpointNarrow, got, design.RailCollapsed)
-	}
-	if got := areaItem(t, tt, msgs.AreaRecall()).Bounds.W; got >= wide {
-		t.Fatalf("the folded item is %v wide, as wide as the labeled one: the label is still drawn", got)
-	}
-
-	// Each item keeps its name: assistive technology reads it, and a tooltip
-	// says it where the pointer rests.
-	item, ok := tt.Access(msgs.AreaRecall())
-	if !ok {
-		t.Fatalf("the folded item has no accessible name; texts %q", tt.Texts())
-	}
-	tt.Move(item.Bounds.X+item.Bounds.W/2, item.Bounds.Y+item.Bounds.H/2)
-	tt.Advance(time.Second)
-	if !tt.HasText(msgs.AreaRecall()) {
-		t.Errorf("resting on the folded item says nothing; texts %q", tt.Texts())
-	}
-
-	// The counts are still there, one digit wide.
-	if !tt.HasText("9+") && !tt.HasText("4") {
-		t.Errorf("the folded rail lost its counts; texts %q", tt.Texts())
-	}
-
-	// Opening the rail again is the control's own doing, and it comes back
-	// with its labels.
-	tt.ClickAt(item.Bounds.X+item.Bounds.W/2, item.Bounds.Y+item.Bounds.H/2)
-	tt.SetSize(1200, 720)
-	tt.Frame()
-	if got := rail().W; got < design.RailWidth-2 || got > design.RailWidth {
-		t.Fatalf("the rail did not open again: %v wide, want %v", got, design.RailWidth)
-	}
-}
-
-// areaItem is one area's own box on the rail.
-func areaItem(t *testing.T, tt *ui.Tester, name string) ui.AccessInfo {
-	t.Helper()
-	info, ok := tt.Access(name)
-	if !ok {
-		t.Fatalf("the rail has no %q item; texts %q", name, tt.Texts())
-	}
-	return info
-}
-
-// The rail counts what each area holds: the notes to read and the cards due are
+// The area tabs count what each area holds: the notes to read and the cards due are
 // the queues' own numbers, and an empty queue has no badge at all.
-func TestRailCountsMatchTheQueues(t *testing.T) {
+func TestAreaTabsCarryTheQueues(t *testing.T) {
 	a, seed := readingApp(t)
 	tt := ui.NewTester(a.View, 1024, 720)
 	settle(tt)
 	msgs := locales.In("en")
 
-	if got := railCount(t, tt, msgs.AreaRead()); got != "2" {
-		t.Errorf("the rail says %q notes to read, want the queue's 2", got)
+	if got := areaTabCount(t, tt, msgs.AreaRead()); got != "2" {
+		t.Errorf("the bar says %q notes to read, want the queue's 2", got)
 	}
-	if got := railCount(t, tt, msgs.AreaRecall()); got != "4" {
-		t.Errorf("the rail says %q cards due, want the queue's 4", got)
+	if got := areaTabCount(t, tt, msgs.AreaRecall()); got != "4" {
+		t.Errorf("the bar says %q cards due, want the queue's 4", got)
 	}
 	for _, area := range []string{msgs.AreaStats(), msgs.AreaSettings()} {
-		if got := railCount(t, tt, area); got != "" {
+		if got := areaTabCount(t, tt, area); got != "" {
 			t.Errorf("%s holds no queue and shows the badge %q", area, got)
 		}
 	}
@@ -110,8 +37,8 @@ func TestRailCountsMatchTheQueues(t *testing.T) {
 	tt.Key(0, ui.Key3)
 	tt.Key(0, ui.KeyEscape) // out of the session, back to the queue page
 	tt.Frame()
-	if got := railCount(t, tt, msgs.AreaRecall()); got != "3" {
-		t.Errorf("after one grade the rail says %q cards due, want 3", got)
+	if got := areaTabCount(t, tt, msgs.AreaRecall()); got != "3" {
+		t.Errorf("after one grade the bar says %q cards due, want 3", got)
 	}
 
 	// A queue that empties loses its badge rather than showing a zero.
@@ -123,15 +50,14 @@ func TestRailCountsMatchTheQueues(t *testing.T) {
 	}
 	a.reload()
 	tt.Frame()
-	if got := railCount(t, tt, msgs.AreaRead()); got != "" {
+	if got := areaTabCount(t, tt, msgs.AreaRead()); got != "" {
 		t.Errorf("an empty reading queue shows the badge %q, want none", got)
 	}
 }
 
-// railCount is the number the rail shows beside an area. The rail draws the
-// item's name and then, when it has one, its badge, so the badge is the first
-// number among the labels right after the item's own.
-func railCount(t *testing.T, tt *ui.Tester, label string) string {
+// areaTabCount is the number the bar shows beside an area: the label and then,
+// when it has one, its badge.
+func areaTabCount(t *testing.T, tt *ui.Tester, label string) string {
 	t.Helper()
 	texts := tt.Texts()
 	for i, text := range texts {
@@ -145,14 +71,14 @@ func railCount(t *testing.T, tt *ui.Tester, label string) string {
 		}
 		return ""
 	}
-	t.Fatalf("the rail shows no %q area; texts %q", label, texts)
+	t.Fatalf("the bar shows no %q area; texts %q", label, texts)
 	return ""
 }
 
 // A page with pages of its own keeps the one chosen through a reload: a write
 // from the page rederives the library, and the window stays where the reader
 // left it.
-func TestSubnavKeepsTheAreaOnReload(t *testing.T) {
+func TestPageTabsKeepTheAreaOnReload(t *testing.T) {
 	a, _ := readingApp(t)
 	tt := ui.NewTester(a.View, 1024, 720)
 	settle(tt)
@@ -227,7 +153,7 @@ func TestNoHorizontalScrollAt720(t *testing.T) {
 		// The frame's own controls are inside the window, and the bar reaches
 		// its right edge: there is no room left over for the window to scroll
 		// into.
-		for _, label := range []string{msgs.AreaNav(), msgs.More(), msgs.SearchActions(), msgs.Path()} {
+		for _, label := range []string{msgs.AreaNav(), msgs.More(), msgs.SearchActions()} {
 			info, ok := tt.Access(label)
 			if !ok {
 				if label == msgs.SearchActions() {

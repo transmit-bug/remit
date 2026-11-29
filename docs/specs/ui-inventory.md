@@ -1,5 +1,7 @@
 # UI inventory · S01–S52
 
+> 本表的宽度、高度与固定列是**当前实现的参考**，不是验收条件；验收看测试名，数值可以随实现调整。
+
 一面一行。规则在 [`ui.md`](ui.md) §6；面的定义见同一份的页面表（§2）。主键是「面」，
 不再按旧的 Shell / Notebook / Review / Browse / Stats and settings 分节。
 
@@ -24,7 +26,7 @@
 | S08 写·资产 | 资产表、被谁引用、孤儿文件 | `ui.Table` | W3a | `TestAssetsListNamesTheReferencingNotes` |
 | S09 写·模板 | 这库里能当模板的笔记，从它新建 | `ui.List` | W3a | `TestTemplateStartsANoteWithoutTheMarker` |
 | S10 写·摘录树 | 摘录的层级、折叠、孤儿 | `ui.Tree` + `ui.TreeItem` | W3a | `TestExcerptTreeNestsChildren`、`TestExcerptTreeListsOrphans` |
-| S11 文档·编辑 | 标题、正文、块沟槽、选区动作、纸面 + 可选面板 | `ui.Row`（纸面 + 固定列，或纸面 + `ui.Overlay`）+ `ui.TextInput`（无边框）+ `richtext.EditorBase` + `ui.ButtonBase`（沟槽 / 段上行）+ `ui.PopoverBase`（选区条） | W3b；文档返工（`8366602`）去掉笔记列与文档子导航，≤760 沟槽改段上一行 | `TestDocumentHasNoNotesColumn`、`TestPaperKeepsItsMeasureAt1024`、`TestGutterMovesAboveTheParagraphAt760`、`TestPanelShortcutIsCmdShiftP`、`TestDocGutterBadgeOpensTheBlockInspector` |
+| S11 文档·编辑 | 标题、纸面题注、正文、块沟槽、选区动作、纸面 + 可选面板 | `ui.SplitPercent`（纸面份额 + 可拖中线，窄舞台 `ui.Overlay`）+ `ui.TextInput`（无边框）+ `richtext.EditorBase` + `ui.ButtonBase`（沟槽 / 段上行）+ `ui.PopoverBase`（选区条） | W3b；文档返工（`8366602`）去掉笔记列与文档子导航，≤760 沟槽改段上一行；S5 题注进纸面、面板改份额分栏 | `TestDocumentHasNoNotesColumn`、`TestTheDocumentCaptionCarriesItsStatus`、`TestThePanelIsAProportionalSplit`、`TestPaperKeepsItsMeasureAt1024`、`TestGutterMovesAboveTheParagraphAt760`、`TestPanelShortcutIsCmdShiftP`、`TestDocGutterBadgeOpensTheBlockInspector` |
 | S12 文档·阅读 | 只读正文、块标记、当前块 | `ui/markdown.View` + `ui.ButtonBase`（块行，`RoleListItem`） | W3b | `TestReadModeMarksCardsAndExcerpts`、`TestReadModeExcerptsTheCurrentBlock` |
 | S13 文档·分栏 | 左写右读，中线可拖、可复位 | `ui.SplitPercent` + `richtext.EditorBase` + `ui/markdown.View` | W3b | `TestViewModesSwitchPanes` |
 | S14 查找条 | 文档内查找、命中计数 | `ui.FindBar` | W3b | `TestFindBarCountsMatches` |
@@ -34,7 +36,7 @@
 | S18 卡片编辑器 | 字段随卡片类型，冻结与删除 | `ui.DialogBase` + `ui.TextArea` + `ui.Select` + `ui.Switch`（冻结）+ `ui.AlertDialog`（删除） | 既有；W8b 重做 | `TestCardEditorWritesTheFieldsOfItsType`、`TestCardEditorFreezesAndDeletesTheCard` |
 | S19 卡片详情 | 来源块预读、调度史、冻结 | `ui.DialogBase` + `ui.List`（调度史）+ `ui.Text`（来源段，`Sunken` 底） | 既有；W8b 重做 | `TestCardDetailListsTheScheduleHistory` |
 | S20 块检查器 | 块的三重角色：预览 / 卡片 / 摘录 | `ui.DialogBase` + `ui/markdown.View` + `ui.Badge` | W3b | `TestInspectorShowsTheThreeRoles`、`TestInspectorOffersTheWhiteboardWhenANodeExists` |
-| S21 大纲面板 | 标题树，当前节随光标 | 固定列 `PanelWidth 288`（`ui.Row` + `ui.Divider`，不是可拖的 `ui.Split`；舞台不够时 `ui.Overlay`）+ `ui.Segmented` + `ui.Outline` | 既有面板；W3b 改宽度与窄窗浮层；文档返工（`8366602`）成列阈值改由舞台算 | `TestOutlineFollowsTheCaret`、`TestPanelTakesAColumnOnAWideWindow`、`TestPanelBecomesAnOverlayAt1024`、`TestPanelBecomesAnOverlayWhenNarrow`、`TestPanelShortcutIsCmdShiftP` |
+| S21 大纲面板 | 标题树，当前节随光标 | `ui.SplitPercent` 的第二栏（纸面默认 75%，份额写进偏好；纸面份额不够时 `ui.Overlay`）+ `ui.Segmented` + `ui.Outline` | 既有面板；W3b 改宽度与窄窗浮层；S5 改份额分栏、双击复位、份额记忆 | `TestOutlineFollowsTheCaret`、`TestThePanelIsAProportionalSplit`、`TestPanelTakesAColumnOnAWideWindow`、`TestPanelBecomesAnOverlayAt1024`、`TestPanelBecomesAnOverlayWhenNarrow`、`TestPanelShortcutIsCmdShiftP` |
 | S22 反链面板 | 谁摘录了这篇，点开到段 | `ui.Segmented`（同栏第二段）+ `ui.List` | 既有面板；W3b | `TestPanelSwitchesToBacklinks`、`TestBacklinkOpensTheSourceAtItsParagraph` |
 | S23 读·队列 | 排队、段落进度、开始 / 继续 | `ui.List` + `ui.Meter` + `kit.Empty` | W4 | `TestReadingQueueOpensTheSession`、`TestReadingQueueAddsANoteFromTheList` |
 | S24 读·归档 | 归档 / 不再出现两段，逐条恢复 | `ui.List` + `ui.PrimaryButton` | W4（事件来自 B2） | `TestArchiveRestoresANoteToTheQueue`、`TestDismissedNotesStayOutUntilRestored` |
@@ -112,5 +114,6 @@
 | 反链面板 | `todo S3`（`ButtonBase` 循环） | `ui.List`（W3b，`TestPanelSwitchesToBacklinks`） |
 | 重连选择器 | `todo S3`（手拼行） | `ui.Autocomplete`（W5b，`TestRelinkNarrowsAsYouType`） |
 | 统计热力图 | gap | `kit.Heatmap`（缺口 1） |
-| 状态行 | `Row` + 11px 文字 | `shell/status.go` 的整窗状态行（W1） |
-| 窗口导航 | `ui.Toolbar` 单条（brand + tab + context） | rail + 顶栏 + 子导航 + 状态行（W1，见 `docs/ui-layout-rules.md` §3） |
+| 状态行 | `Row` + 11px 文字 | 文档纸面题注（`TypeCaption`；`TestTheDocumentCaptionCarriesItsStatus`） |
+| 窗口导航 | `ui.Toolbar` 单条（brand + tab + context） | 一道 52 顶栏（区域 tab / 窄窗菜单 + 搜索 + `⋯`；`TestAreaTabsChooseAnArea`、`TestAreaMenuWhenTheBarCannotHoldThem`） |
+| 页内导航 | 子导航通栏 44（W1） | `kit.PageTabs`（写 / 读 / 忆 / 统计 / 设置各在自己的 measure 内；`ui.ScrollHorizontal` 横向滚动，`TestPageTabsStayWithinTheMeasure`、`TestAreaPageTabsStayWithinTheMeasure`） |

@@ -140,6 +140,7 @@ func (a *App) syncPrefs() {
 	}
 	a.prefs.Appearance = a.settings.AppearanceName()
 	a.prefs.PaperWidth = a.settings.PaperMeasure()
+	a.notes.SetPanelShare(float32(a.settings.PanelSharePercent()))
 	a.prefs.Reminder = a.settings.Notifications
 	a.prefs.AgentOn = a.settings.AgentServer
 	a.prefs.UpdateCheck = a.settings.UpdateCheck
@@ -267,6 +268,16 @@ func (a *App) setAppearance(c *ui.Context, appearance string) {
 // setPaperWidth writes the document paper's measure.
 func (a *App) setPaperWidth(c *ui.Context, width int) {
 	a.writePrefs(c, func(s *settings.Settings) { s.PaperWidth = width })
+}
+
+// setPanelShare remembers the paper's share after the divider moved. The
+// settings keep whole percent, so a drag writes only when it crosses one.
+func (a *App) setPanelShare(c *ui.Context, share float32) {
+	percent := int(share + 0.5)
+	if percent == a.settings.PanelSharePercent() {
+		return
+	}
+	a.writePrefs(c, func(s *settings.Settings) { s.PanelShare = percent })
 }
 
 // openDisplaySettings opens the desktop's own text-size page: the window draws

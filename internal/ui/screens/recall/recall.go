@@ -120,6 +120,8 @@ type Deps struct {
 	// SaveFilter keeps the filter as a chip; RemoveFilter takes one away.
 	SaveFilter   func(Filter)
 	RemoveFilter func(Filter)
+	// Pages are the recall area's pages as this page draws them under its head.
+	Pages kit.PageNav
 	// ApplyScope takes the dialog's scope and enters the session.
 	ApplyScope func(queue.Scope)
 	// Relink shows the lost cards, where each one is pointed at another
@@ -141,6 +143,7 @@ func View(c *ui.Context, s *State, d Deps) {
 	ui.Column(c).Grow(1).AlignItems(ui.Center).Padding(tk.SpaceXL).Children(func() {
 		ui.Column(c).FillWidth().MaxWidth(tk.ListWidth).Grow(1).Gap(tk.SpaceL).Children(func() {
 			head(c, tk, msgs, s, d)
+			d.Pages.Draw(c, tk)
 			switch {
 			case s.Err != "":
 				failed(c, tk, msgs, s.Err, d)

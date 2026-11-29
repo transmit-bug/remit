@@ -9,12 +9,12 @@ import (
 )
 
 // notePanel is the note's second column: its outline or the notes that point at
-// it, on one switch, with the control that puts the panel away. It is a rail at
-// PanelWidth, and it is a column only on a stage wide enough for it beside the
-// paper — the paper is where the user writes, and the panel is what they consult,
-// so where the two do not fit the panel floats over the paper instead.
+// it, on one switch, with the control that puts the panel away. It fills the
+// share the split gave it, and it is a column only while the paper's own share
+// holds the paper's measure — where the two do not fit the panel floats over the
+// paper instead.
 func (s *State) notePanel(c *ui.Context, tk design.Tokens, d Deps) {
-	ui.Column(c).Width(tk.PanelWidth).Shrink(0).FillHeight().Children(func() {
+	ui.Column(c).Grow(1).MinWidth(0).FillHeight().Children(func() {
 		s.panelBody(c, tk, d)
 	})
 }

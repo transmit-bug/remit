@@ -173,3 +173,20 @@ func TestForgetRecentDropsOnePath(t *testing.T) {
 		t.Errorf("ForgetRecent changed the value it was called on: %q", s.RecentLibraries)
 	}
 }
+
+// The panel's share reads the default until the user drags, and stays inside
+// the range the split can show after that.
+func TestPanelSharePercent(t *testing.T) {
+	if got := (Settings{}).PanelSharePercent(); got != DefaultPanelShare {
+		t.Errorf("a fresh install's panel share is %d, want %d", got, DefaultPanelShare)
+	}
+	for _, c := range []struct{ set, want int }{
+		{70, 70},
+		{PanelShareMin - 40, PanelShareMin},
+		{PanelShareMax + 20, PanelShareMax},
+	} {
+		if got := (Settings{PanelShare: c.set}).PanelSharePercent(); got != c.want {
+			t.Errorf("panel share %d reads %d, want %d", c.set, got, c.want)
+		}
+	}
+}

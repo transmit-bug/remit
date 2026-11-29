@@ -69,10 +69,19 @@ func (s *State) editorView(c *ui.Context, tk design.Tokens, d Deps) {
 					retitled = true
 				}
 
-				ui.Row(c).AlignItems(ui.Center).Gap(tk.SpaceS).Padding(0, 0, tk.SpaceM, 0).Children(func() {
+				ui.Row(c).AlignItems(ui.Center).Gap(tk.SpaceS).Padding(0, 0, tk.SpaceM, 0).
+					Wrap().Children(func() {
 					ui.Text(c, msgs.EditorHint()).
-						FontSize(tk.TypeCaption).TextColor(tk.TextFaint).Grow(1).SingleLine()
+						FontSize(tk.TypeCaption).TextColor(tk.TextFaint)
+					if d.Status != nil {
+						for _, part := range d.Status() {
+							ui.Text(c, "·").FontSize(tk.TypeCaption).TextColor(tk.TextFaint)
+							ui.Text(c, part).FontSize(tk.TypeCaption).
+								TextColor(tk.TextFaint).SingleLine()
+						}
+					}
 					if n := len(outlineEntries(note.Blocks)); n > 0 {
+						ui.Text(c, "·").FontSize(tk.TypeCaption).TextColor(tk.TextFaint)
 						ui.Text(c, msgs.HeadingCount(n)).
 							FontSize(tk.TypeCaption).TextColor(tk.TextFaint)
 					}

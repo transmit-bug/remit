@@ -11,7 +11,6 @@ import (
 
 	"github.com/transmit-bug/remit/internal/core"
 	"github.com/transmit-bug/remit/internal/core/schedule"
-	"github.com/transmit-bug/remit/internal/ui/design"
 	"github.com/transmit-bug/remit/internal/ui/screens/notes"
 	"github.com/transmit-bug/remit/locales"
 )
@@ -191,7 +190,7 @@ func TestPanelBecomesAnOverlayWhenNarrow(t *testing.T) {
 			if !ok {
 				t.Fatalf("the paper is missing; texts %q", tt.Texts())
 			}
-			if right := panel.X + panel.W; right < float32(720)-design.PanelWidth/2 {
+			if right := panel.X + panel.W; right < float32(720)-panelFloatWidth/2 {
 				t.Errorf("the drawer ends at %v, not at the window's edge", right)
 			}
 			if title.X+title.W <= panel.X {
@@ -241,8 +240,9 @@ func TestPanelTakesAColumnOnAWideWindow(t *testing.T) {
 	if panel.X < doc.X+doc.W {
 		t.Errorf("the panel starts at %v, over the paper ending at %v", panel.X, doc.X+doc.W)
 	}
-	if want := design.PanelWidth; panel.W > want+1 {
-		t.Errorf("the panel is %v wide, want at most its %v-rail", panel.W, want)
+	share := a.notes.PanelShare()
+	if want := float32(1440) * (100 - share) / 100; panel.W > want+1 {
+		t.Errorf("the panel is %v wide, want at most its %v share", panel.W, want)
 	}
 	if !panelUp(a, 1440) {
 		t.Error("the panel is a column but the top bar says it is down")

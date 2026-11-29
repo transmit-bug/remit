@@ -52,6 +52,8 @@ func (s *PresetsState) Sync(p store.Presets) {
 // PresetsDeps is what the page asks of the app: one write for the whole form,
 // and the reset. Both run on the UI thread and report through PresetsState.
 type PresetsDeps struct {
+	// Pages are the recall area's pages as this page draws them under its head.
+	Pages kit.PageNav
 	// SetPresets writes the rhythm into the library's remit.json.
 	SetPresets func(*ui.Context, store.Presets)
 	// ResetPresets writes the defaults back.
@@ -69,6 +71,7 @@ func PresetsView(c *ui.Context, s *PresetsState, d PresetsDeps) {
 		ui.Column(c).FillWidth().AlignItems(ui.Center).Padding(tk.SpaceXL).Children(func() {
 			ui.Column(c).FillWidth().MaxWidth(tk.SettingsWidth).Gap(tk.SpaceL).Children(func() {
 				pageHead(c, tk, msgs.RecallPresetsTitle(), msgs.RecallPresetsBody(), -1)
+				d.Pages.Draw(c, tk)
 				ui.Form(c, func() {
 					stepsFieldset(c, tk, msgs)
 					write = limitsFieldset(c, s, tk, msgs) || write

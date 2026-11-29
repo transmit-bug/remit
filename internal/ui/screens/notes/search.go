@@ -57,6 +57,7 @@ func SearchView(c *ui.Context, s *State, d Deps) {
 				}
 				ui.Text(c, subtitle).FontSize(tk.TypeLabel).TextColor(tk.TextMuted)
 			})
+			d.Pages.Draw(c, tk)
 			field := ui.SearchField(c, &s.SearchQuery).
 				Placeholder(msgs.WriteSearchPlaceholder()).
 				Label(msgs.WriteSearchPlaceholder()).Bind(&s.search)

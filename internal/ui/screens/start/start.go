@@ -116,7 +116,7 @@ func View(c *ui.Context, s *State, d Deps) {
 	})
 }
 
-// brand is what the window is, above what it asks: the mark the rail carries,
+// brand is what the window is, above what it asks: the mark the top bar carries,
 // the name, and the one line that says what a library is.
 func brand(c *ui.Context, tk design.Tokens, msgs locales.Messages) {
 	ui.Row(c).AlignItems(ui.Center).Gap(tk.SpaceM).Children(func() {

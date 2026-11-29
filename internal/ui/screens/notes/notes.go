@@ -6,8 +6,7 @@
 // templates (S09) and the excerpt tree (S10).
 //
 // The document is the paper and the panel, nothing else: the notes list is its
-// own page, and a note opens from it into the document, which the sub-navigation
-// leaves for the breadcrumb to leave (S11–S13).
+// own page, and a note opens from it into the document, which Back leaves (S11–S13).
 //
 // Every one of them reads its rows through Deps and reports what the user chose;
 // the app derives the rows from the store, so a frame asks it for nothing.
@@ -29,6 +28,7 @@ import (
 
 	"github.com/transmit-bug/remit/internal/core"
 	"github.com/transmit-bug/remit/internal/ui/design"
+	"github.com/transmit-bug/remit/internal/ui/kit"
 	"github.com/transmit-bug/remit/locales"
 )
 
@@ -36,6 +36,13 @@ const (
 	// defaultReadShare is the document's percentage when read beside its own
 	// source: half of the note, so two places can be compared.
 	defaultReadShare float32 = 50
+	// defaultPanelShare is the paper's percentage of the document when its
+	// panel is a column: three quarters of the room, so the panel is a margin
+	// beside the writing rather than a second page.
+	defaultPanelShare float32 = 75
+	// panelMinWidth is the narrowest the panel floats at over the paper: a
+	// share of a narrow stage would leave its rows no room.
+	panelMinWidth float32 = 288
 )
 
 // ViewMode is how the notebook shows the note: written in, written beside the
@@ -182,7 +189,7 @@ type State struct {
 	// TagFilter is the tag the notes are filtered by, empty for none.
 	TagFilter string
 	// Query is what the notes lists search for: the notebook's column, and the
-	// notes page the sub-navigation shows.
+	// notes page the page tabs show.
 	Query string
 	// Filter is which notes the notes page keeps besides the query and the tag.
 	Filter Filter
@@ -226,6 +233,7 @@ type State struct {
 	jumpTo         int     // a paragraph of the note to put the caret in, 1-based; 0 for none
 	focus          bool    // the title takes the caret in the next pass
 	readShare      float32 // the document's percentage when written beside its source
+	panelShare     float32 // the paper's percentage of the room when the panel is a column
 	panel          panelMode
 	panelTab       PanelTab
 	panelFocus     ui.Handle            // the panel itself, which takes the focus as it opens
@@ -280,6 +288,7 @@ func (s *State) ClearFilters() { s.Query, s.TagFilter, s.Filter = "", "", Filter
 func New() State {
 	return State{
 		readShare:      defaultReadShare,
+		panelShare:     defaultPanelShare,
 		outlineChosen:  -1,
 		backlinkChose:  -1,
 		OutlineCurrent: -1,
@@ -297,7 +306,7 @@ func New() State {
 type Deps struct {
 	// Notes are the library's notes, newest first, as the list shows them.
 	Notes func() []Note
-	// Stage is the room the document has this frame: the window less the rail
+	// Stage is the room the document has this frame: the window the frame gave it
 	// the frame keeps beside the stage. The panel rule is computed from it, so
 	// the paper never gives up its measure to keep a second column. Nil means
 	// the screen was handed the whole window, as a document drawn without a
@@ -318,6 +327,18 @@ type Deps struct {
 	Inspector func(core.ID) (Inspector, bool)
 	// Due is how many cards today's queue holds.
 	Due func() int
+	// Actions draws the document's own controls — the view switch and the
+	// panel — in the page's header. Nil leaves them out.
+	Actions func(*ui.Context, design.Tokens)
+	// Status is the document's caption: what the note holds, where the reader
+	// is and that it is stored. Nil draws no caption.
+	Status func() []string
+	// SavePanelShare remembers the paper's share after the divider moved.
+	SavePanelShare func(float32)
+	// Pages are the write area's pages as this page draws them under its head.
+	// The document, a detail of the area rather than a page beside it, never
+	// draws them.
+	Pages kit.PageNav
 
 	// Reload retakes the snapshot, so the note open now is read again.
 	Reload func()
@@ -428,6 +449,12 @@ func View(c *ui.Context, s *State, d Deps) {
 	w, _ := c.Size()
 	stage := stageOf(d, w)
 	ui.Column(c).Grow(1).MinWidth(0).Children(func() {
+		if d.Actions != nil {
+			ui.Row(c).FillWidth().Shrink(0).Padding(tk.SpaceS, tk.SpaceXL).
+				Justify(ui.End).Gap(tk.SpaceS).Children(func() {
+				d.Actions(c, tk)
+			})
+		}
 		switch s.View {
 		case Read:
 			s.readView(c, tk, d)
@@ -464,37 +491,54 @@ func stageOf(d Deps, w float32) float32 {
 	return w
 }
 
-// panelFits reports whether a stage this wide holds the paper at its measure and
-// the panel beside it, each keeping the room beside the text. It is computed
-// from the room, not from a breakpoint: the paper is what the user writes in, so
-// it never narrows to make room for a panel that could float over it instead.
-func panelFits(tk design.Tokens, stage float32) bool {
-	return stage >= tk.PaperWidth+tk.PanelWidth+2*tk.Gutter
+// panelFits reports whether the stage this wide holds the paper at its measure
+// and the panel beside it, each keeping the room beside the text. It is computed
+// from the share the user chose and the room, not from a breakpoint: a share too
+// small to hold the paper's measure makes the panel float over it instead.
+func (s *State) panelFits(tk design.Tokens, stage float32) bool {
+	share := s.panelShare
+	if share <= 0 {
+		share = defaultPanelShare
+	}
+	return stage*share/100 >= tk.PaperWidth+2*tk.Gutter
+}
+
+// panelWidth is the panel's width where it floats over the paper: its share of
+// the stage, but never so narrow that its rows cannot be read.
+func (s *State) panelWidth(stage float32) float32 {
+	share := s.panelShare
+	if share <= 0 {
+		share = defaultPanelShare
+	}
+	return min(stage, max(panelMinWidth, stage*(100-share)/100))
 }
 
 // writeArea is the note written in, with its panel beside it when the stage has
-// room for both. The panel is a column of its own at PanelWidth only while the
-// paper keeps its measure and its gutters beside it; a narrower stage shows it
-// floating over the paper, the same rows drawn by the same panelBody (S21/S22).
+// room for both. The paper and the panel divide the stage in proportion — the
+// divider moves the share and a double click puts it back — only while the
+// paper's share holds its measure and its gutters; a narrower share shows the
+// panel floating over the paper, the same rows drawn by the same panelBody.
 func (s *State) writeArea(c *ui.Context, tk design.Tokens, d Deps, stage float32) {
-	fits := panelFits(tk, stage)
+	fits := s.panelFits(tk, stage)
 	if !s.panelShown(fits) {
 		s.editorView(c, tk, d)
 		return
 	}
 	if !fits {
 		s.editorView(c, tk, d)
-		s.panelOverlay(c, tk, d)
+		s.panelOverlay(c, tk, d, stage)
 		return
 	}
-	// The panel is a column of its own at the design's width, so its rows — the
-	// tabs and the close — fit at every stage it shows in; the paper takes the
-	// rest of the row, centred at its own measure.
-	ui.Row(c).Grow(1).MinWidth(0).AlignItems(ui.Stretch).Children(func() {
+	// The two panes keep the stage's whole width, and the paper keeps its
+	// measure centred in the share it was given.
+	split := ui.SplitPercent(c, &s.panelShare, func() {
 		s.editorView(c, tk, d)
-		ui.Divider(c).Shrink(0).AlignSelf(ui.Stretch)
+	}, func() {
 		s.notePanel(c, tk, d)
-	})
+	}).SplitReset(defaultPanelShare).Fill()
+	if split.Changed() && d.SavePanelShare != nil {
+		d.SavePanelShare(s.panelShare)
+	}
 }
 
 // panelOverlay shows the note's panel over the paper on a stage too narrow for
@@ -502,13 +546,13 @@ func (s *State) writeArea(c *ui.Context, tk design.Tokens, d Deps, stage float32
 // press beside it. The focus goes into it as it opens and back to the top bar's
 // button as it closes. It is the same panelBody the column draws, so the two
 // places the panel can be are one panel.
-func (s *State) panelOverlay(c *ui.Context, tk design.Tokens, d Deps) {
+func (s *State) panelOverlay(c *ui.Context, tk design.Tokens, d Deps, stage float32) {
 	msgs := locales.In(c.Locale())
 	ui.Overlay(c, func() {
 		back := ui.Row(c).Absolute().Left(0).Top(0).Right(0).Bottom(0).
 			Justify(ui.End).Background(tk.Scrim).Modal()
 		back.Children(func() {
-			panel := ui.Column(c).Width(tk.PanelWidth).FillHeight().Shrink(0).
+			panel := ui.Column(c).Width(s.panelWidth(stage)).FillHeight().Shrink(0).
 				Background(tk.Surface).BorderWidth(0, 0, 0, tk.Hairline).
 				BorderColor(tk.Border).Role(ui.RoleDialog).Label(msgs.PanelTitle())
 			panel.Children(func() { s.panelBody(c, tk, d) })
@@ -694,7 +738,7 @@ func (s *State) panelShown(fits bool) bool {
 // takes the focus as it opens; closing it gives the focus back to the top bar's
 // button, which is what opened it from the keyboard.
 func (s *State) TogglePanel(c *ui.Context, tk design.Tokens, stage float32) {
-	if s.panelShown(panelFits(tk, stage)) {
+	if s.panelShown(s.panelFits(tk, stage)) {
 		s.closePanel(c)
 		return
 	}
@@ -718,5 +762,17 @@ func (s *State) FocusTitle() { s.focus = true }
 // PanelVisible reports whether the note's panel shows on a stage this wide, so
 // the top bar's button can say so.
 func (s *State) PanelVisible(tk design.Tokens, stage float32) bool {
-	return s.panelShown(panelFits(tk, stage))
+	return s.panelShown(s.panelFits(tk, stage))
 }
+
+// SetPanelShare loads the paper's share from the app's preferences; a value
+// outside the split's range or none at all keeps the default.
+func (s *State) SetPanelShare(share float32) {
+	if share < 30 || share > 90 {
+		share = defaultPanelShare
+	}
+	s.panelShare = share
+}
+
+// PanelShare is the paper's share of the document, in percent.
+func (s *State) PanelShare() float32 { return s.panelShare }

@@ -184,10 +184,8 @@ func TestStatsBlocksComeFromPlugins(t *testing.T) {
 
 	// The item's when names the overview: on the calendar page the slot answers
 	// nothing, and the section is not drawn with an empty heading.
-	if err := tt.Click(msgs.StatsHeat()); err != nil {
-		t.Fatalf("the calendar page: %v", err)
-	}
-	tt.Advance(320 * time.Millisecond)
+	a.setArea(areaStats, subStatsHeatmap)
+	settle(tt)
 	if got := len(a.statsBlockItems()); got != 0 {
 		t.Errorf("stats.block answered on the calendar page: %d items", got)
 	}
@@ -423,11 +421,21 @@ func TestZhHansAtMinimum(t *testing.T) {
 	tt.SetLocale("zh-Hans")
 	tt.Frame()
 
-	// The frame speaks the window's language too: the rail, the path and the
-	// controls around the stage.
-	for _, label := range []string{"区域", "今日", "写", "读", "忆", "统计", "设置", "路径", "搜索操作", "更多"} {
+	// The frame speaks the window's language too: the narrow bar is one area
+	// menu, and its menu holds every area.
+	for _, label := range []string{"区域", "今日", "搜索操作", "更多"} {
 		assertControl(t, tt, 720, 520, label)
 	}
+	if err := tt.Click("区域"); err != nil {
+		t.Fatalf("the area menu: %v", err)
+	}
+	menu := strings.Join(tt.Menu(), "\n")
+	for _, label := range []string{"今日", "写", "读", "忆", "统计", "设置"} {
+		if !strings.Contains(menu, label) {
+			t.Errorf("the area menu lost %q: %q", label, menu)
+		}
+	}
+	tt.CloseMenu()
 	recallQueue(tt)
 
 	for _, label := range []string{"显示答案", "撤销 (U)", "暂停 (S)", "编辑笔记 (E)"} {

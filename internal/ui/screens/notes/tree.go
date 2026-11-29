@@ -55,6 +55,7 @@ func TreeView(c *ui.Context, s *State, d Deps) {
 						OnClick(d.OpenReadingQueue)
 				}
 			})
+			d.Pages.Draw(c, tk)
 			if len(roots) == 0 && len(orphans) == 0 {
 				kit.Empty(c, "quote", msgs.WriteTreeEmpty(), func() {
 					if d.OpenReadingQueue == nil {

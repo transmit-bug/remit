@@ -77,6 +77,8 @@ func NewHistory() HistoryState { return HistoryState{Selected: -1} }
 // HistoryDeps is what the page asks of the app: the events it derived and the
 // way back to what one of them recorded.
 type HistoryDeps struct {
+	// Pages are the recall area's pages as this page draws them under its head.
+	Pages kit.PageNav
 	// Open shows the note a reading session was on, or the note behind a card.
 	Open func(HistoryEvent)
 }
@@ -92,6 +94,7 @@ func HistoryView(c *ui.Context, s *HistoryState, d HistoryDeps) {
 		ui.Column(c).FillWidth().AlignItems(ui.Center).Padding(tk.SpaceXL).Children(func() {
 			ui.Column(c).FillWidth().MaxWidth(tk.ListWidth).Gap(tk.SpaceXL).Children(func() {
 				pageHead(c, tk, msgs.RecallHistoryTitle(), msgs.RecallHistoryBody(), -1)
+				d.Pages.Draw(c, tk)
 				if s.Total == 0 && len(s.Events) == 0 {
 					emptyHistory(c, tk, msgs)
 					return

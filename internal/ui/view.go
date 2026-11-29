@@ -5,6 +5,7 @@ import (
 
 	"github.com/transmit-bug/remit/internal/ext/contrib"
 	"github.com/transmit-bug/remit/internal/ui/design"
+	"github.com/transmit-bug/remit/internal/ui/kit"
 	screenstats "github.com/transmit-bug/remit/internal/ui/screens/stats"
 	"github.com/transmit-bug/remit/internal/ui/shell"
 )
@@ -32,12 +33,12 @@ func (a *App) View(c *ui.Context) {
 	a.shortcuts(c)
 
 	ui.Column(c).Fill().Background(tk.Background).LineHeight(design.LineHeight).Children(func() {
-		// A session takes the window whole: no rail, no bars, just the card or
+		// A session takes the window whole: no area bar, no page tabs, just the card or
 		// the note. So does the welcome before a library opens, since there is
 		// nothing yet to navigate — and the settings page, which is the app's
 		// rather than the library's, keeps the frame.
 		if a.framed() {
-			shell.View(c, &a.shell, a.shellDeps(c), func() { a.stage(c, tk) })
+			shell.View(c, a.shellDeps(c), func() { a.stage(c, tk) })
 		} else {
 			a.stage(c, tk)
 		}
@@ -56,7 +57,7 @@ func (a *App) View(c *ui.Context) {
 
 // framed reports whether the window draws its frame around the stage. A session
 // takes the window whole, and so does the welcome before a library opens: there
-// is nothing for a rail to navigate yet. The settings page is the app's, not the
+// is nothing for the bar to navigate yet. The settings page is the app's, not the
 // library's, so it keeps the frame without one.
 func (a *App) framed() bool {
 	if a.takingOver() {
@@ -117,8 +118,9 @@ func (a *App) currentPage() page {
 // statsDeps is what the statistics pages ask of the app: the review data the
 // last load derived, the two ways a block reaches beyond it, and what runs a
 // plugin's command.
-func (a *App) statsDeps() screenstats.Deps {
+func (a *App) statsDeps(c *ui.Context) screenstats.Deps {
 	return screenstats.Deps{
+		Pages:      a.pageNav(c, areaStats),
 		Items:      a.statsBlockItems(),
 		PluginText: a.pluginText,
 		Run:        a.runContribution,
@@ -126,38 +128,37 @@ func (a *App) statsDeps() screenstats.Deps {
 }
 
 // shellDeps is the frame as the app hands it over: where the user is, what the
-// rail counts, and how to go somewhere. Every action is a callback; the frame
+// areas count, and how to go somewhere. Every action is a callback; the frame
 // reads no store.
 func (a *App) shellDeps(c *ui.Context) shell.Deps {
 	return shell.Deps{
-		Title:      Name,
-		Areas:      a.railItems(c),
-		Pages:      a.railPages(c),
-		Current:    a.railChoice(),
-		OnSelect:   func(item shell.Area) { a.selectRailItem(c, item) },
-		Subnav:     a.subnavItems(c),
-		CurrentSub: a.currentPage().name,
-		OnSub:      func(id string) { a.setSub(subOfName(a.area, id)) },
-		Crumbs:     a.crumbs(c),
-		OnCrumb:    func(i int) { a.chooseCrumb(c, i) },
-		Actions:    a.contextActions,
-		OnPalette:  func() { a.openPalette(c) },
-		Overflow:   func(menu *ui.Menu) { a.overflowMenu(c, menu) },
-		Status:     a.docStatus(c),
+		Title:       Name,
+		Areas:       a.areaItems(c),
+		Current:     a.areaChoice(),
+		PluginTitle: a.pluginTitle(c),
+		OnSelect:    func(item shell.Area) { a.selectArea(c, item) },
+		OnPalette:   func() { a.openPalette(c) },
+		Overflow:    func(menu *ui.Menu) { a.overflowMenu(c, menu) },
 	}
 }
 
-// stageWidth is the room the stage has in a window this wide: the window less
-// the rail the frame keeps beside it. A page computes its columns from this,
-// never from the window alone, which is not the room the page was given.
-func (a *App) stageWidth(w float32) float32 {
-	return max(0, w-shell.RailWidth(w, a.shell.Folded))
+// stageWidth is the room the stage has: the window. The frame no longer keeps a
+// column beside it, and a page computes its columns from this one source.
+func (a *App) stageWidth(w float32) float32 { return max(0, w) }
+
+// pluginTitle is the page a plugin contributed, when that is the place; the bar
+// shows it in place of the areas.
+func (a *App) pluginTitle(c *ui.Context) string {
+	if a.plugin.Page.ID == "" {
+		return ""
+	}
+	return a.pluginText(c, a.plugin.Plugin, string(a.plugin.Page.Title))
 }
 
-// railItems are the six areas, each with what its own queue holds: the mixed
+// areaItems are the six areas, each with what its own queue holds: the mixed
 // queue for today, the notes for writing, the due notes for reading, the due
 // cards for recall. A count that is zero is no badge at all.
-func (a *App) railItems(c *ui.Context) []shell.Item {
+func (a *App) areaItems(c *ui.Context) []shell.Item {
 	msgs := m(c)
 	counts := a.queueCounts()
 	return []shell.Item{
@@ -170,46 +171,19 @@ func (a *App) railItems(c *ui.Context) []shell.Item {
 	}
 }
 
-// railPages are the pages plugins contributed: the rail's second group, which
-// is not drawn at all when there are none.
-func (a *App) railPages(c *ui.Context) []shell.Item {
-	pages := a.visiblePages()
-	if len(pages) == 0 {
-		return nil
-	}
-	out := make([]shell.Item, 0, len(pages))
-	for _, page := range pages {
-		out = append(out, shell.Item{
-			ID:    pageArea(page),
-			Label: a.pluginText(c, page.Plugin, string(page.Page.Title)),
-			Icon:  page.Page.Icon,
-		})
-	}
-	return out
-}
-
-// pageArea is a contributed page's rail id and its route: one stable name for
-// the sidebar's choice and the breadcrumb.
+// pageArea is a contributed page's id and its route: one stable name for
+// the area bar's choice and the page.
 func pageArea(page contrib.PageRef) shell.Area {
 	return shell.Area("plugin/" + page.Plugin + "/" + page.Page.ID)
 }
 
-// railChoice is the rail item that is chosen: an area's id, or the page a plugin
-// contributed.
-func (a *App) railChoice() shell.Area {
-	if a.plugin.Page.ID != "" {
-		return pageArea(a.plugin)
-	}
-	return areaName(a.area)
-}
+// areaChoice is the area that is chosen. A plugin page has no area of its own;
+// the bar shows its title instead of the tabs.
+func (a *App) areaChoice() shell.Area { return areaName(a.area) }
 
-// selectRailItem goes where the rail was told to go: an area at its first page,
-// or a plugin page.
-func (a *App) selectRailItem(c *ui.Context, item shell.Area) {
-	if page, ok := a.pageFor(item); ok {
-		a.openPage(c, page)
-		return
-	}
+// selectArea goes where the area tab was told to go: an area at its first
+// page.
+func (a *App) selectArea(c *ui.Context, item shell.Area) {
 	for _, area := range []areaID{areaToday, areaWrite, areaRead, areaRecall, areaStats, areaSettings} {
 		if areaName(area) == item {
 			a.goTo(area, defaultSub(area))
@@ -218,87 +192,42 @@ func (a *App) selectRailItem(c *ui.Context, item shell.Area) {
 	}
 }
 
-// pageFor resolves a rail id back to the page it names, when it names one.
-func (a *App) pageFor(item shell.Area) (contrib.PageRef, bool) {
-	for _, page := range a.visiblePages() {
-		if pageArea(page) == item {
-			return page, true
-		}
+// pageCount is what a page's tab counts, read from the data the last load left:
+// zero for a page whose number is not a queue or a list of its own.
+func (a *App) pageCount(p page) int {
+	switch p.sub {
+	case subNoteList:
+		return len(a.data.notes)
+	case subRecallQueue:
+		return a.queueCounts().Cards
+	case subRecallCards:
+		return len(a.data.cards)
+	case subRecallTypes:
+		return len(a.typeList)
+	case subRecallRelink:
+		return len(a.lostCards)
+	case subReadQueue:
+		return a.queueCounts().Reading
 	}
-	return contrib.PageRef{}, false
+	return 0
 }
 
-// subnavItems are the current area's pages, with what each one holds: the notes
-// the notes page lists, the cards the table lists, the queues' lengths. An empty
-// list hides the row — Today has no pages of its own, and a document is a note
-// entered from the notes page rather than a page beside it, so its row goes and
-// the stage gets the height back.
-func (a *App) subnavItems(c *ui.Context) []shell.Sub {
-	if a.documentOpen() {
-		return nil
-	}
+// pageNav is an area's pages as the page on screen draws them under its own
+// head: every page the area offers, the one up marked, and the choice sent
+// through the same setSub the frame's band used — so back, deep links and a
+// plugin's when expression read one route either way. An area's detail state —
+// the document — is not a page beside the others and never draws the row.
+func (a *App) pageNav(c *ui.Context, area areaID) kit.PageNav {
 	msgs := m(c)
-	var out []shell.Sub
-	for _, p := range pagesOf(a.area) {
-		item := shell.Sub{ID: p.name, Label: p.label(msgs)}
-		switch p.sub {
-		case subNoteList:
-			item.Count = len(a.data.notes)
-		case subRecallQueue:
-			item.Count = a.queueCounts().Cards
-		case subRecallCards:
-			item.Count = len(a.data.cards)
-		case subRecallTypes:
-			item.Count = len(a.typeList)
-		case subRecallRelink:
-			item.Count = len(a.lostCards)
-		case subReadQueue:
-			item.Count = a.queueCounts().Reading
-		}
-		out = append(out, item)
+	pages := pagesOf(area)
+	tabs := make([]kit.PageTab, 0, len(pages))
+	for _, p := range pages {
+		tabs = append(tabs, kit.PageTab{ID: p.name, Label: p.label(msgs), Count: a.pageCount(p)})
 	}
-	return out
-}
-
-// crumbs is the path to where the user is, which the top bar shows: the app, the
-// group the page belongs to — an area, or the plugin that contributed it — and
-// the page itself.
-func (a *App) crumbs(c *ui.Context) []string {
-	return append([]string{Name}, a.placeWords(c)...)
-}
-
-// placeWords are the two segments below the app: the group's word, and the word
-// of the page inside it. Both producers of a place answer here, so a plugin page
-// is the same three segments a host page is.
-func (a *App) placeWords(c *ui.Context) []string {
-	if a.plugin.Page.ID != "" {
-		title := a.pluginText(c, a.plugin.Plugin, string(a.plugin.Page.Title))
-		return []string{a.plugin.Name, title}
+	return kit.PageNav{
+		Label:   msgs.Subnav(),
+		Tabs:    tabs,
+		Current: a.currentPage().name,
+		Open:    func(name string) { a.setSub(subOfName(area, name)) },
 	}
-	msgs := m(c)
-	out := []string{areaLabel(msgs, a.area)}
-	if p := a.currentPage(); p.label != nil {
-		out = append(out, p.label(msgs))
-	}
-	return out
-}
-
-// chooseCrumb goes back to an earlier segment of the path: the app itself is
-// today, an area is that area's first page, and a plugin is the first page it
-// contributed.
-func (a *App) chooseCrumb(c *ui.Context, index int) {
-	if index == 0 {
-		a.goTo(areaToday, subNone)
-		return
-	}
-	if a.plugin.Page.ID != "" {
-		for _, ref := range a.visiblePages() {
-			if ref.Plugin == a.plugin.Plugin {
-				a.openPage(c, ref)
-				return
-			}
-		}
-		return
-	}
-	a.goTo(a.area, defaultSub(a.area))
 }

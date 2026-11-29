@@ -15,6 +15,7 @@ import (
 	"github.com/transmit-bug/remit/internal/core/store"
 	"github.com/transmit-bug/remit/internal/ext"
 	"github.com/transmit-bug/remit/internal/ext/contrib"
+	"github.com/transmit-bug/remit/locales"
 )
 
 // reportContributes is the manifest a test's plugin declares: one command in the
@@ -341,15 +342,42 @@ func openPage(t *testing.T, tt *ui.Tester, page string) {
 	t.Helper()
 	tt.Key(ui.Cmd, ui.Key2) // the notebook: the frame is up outside a session
 	tt.Advance(320 * time.Millisecond)
-	if err := tt.Click(page); err == nil {
-		return
+	openPluginPage(t, tt, page)
+}
+
+// openPluginPage opens the bar's overflow and chooses a contributed page. A
+// plugin page is a place the route names, reached from the one menu rather than
+// a rail of its own.
+func openPluginPage(t *testing.T, tt *ui.Tester, page string) {
+	t.Helper()
+	clickMore(t, tt)
+	if err := tt.ChooseMenuItem(page); err != nil {
+		t.Fatalf("the overflow has no %q page: %v", page, err)
 	}
-	// A folded rail shows no label: the item is found by its accessible name.
-	info, ok := tt.Access(page)
-	if !ok {
-		t.Fatalf("the rail has no %q page", page)
+}
+
+// clickMore opens the bar's overflow in whichever language the window speaks.
+func clickMore(t *testing.T, tt *ui.Tester) {
+	t.Helper()
+	for _, tag := range []string{"en", "zh-Hans"} {
+		if err := tt.Click(locales.In(tag).More()); err == nil {
+			return
+		}
 	}
-	tt.ClickAt(info.Bounds.X+info.Bounds.W/2, info.Bounds.Y+info.Bounds.H/2)
+	t.Fatalf("the overflow menu is not on the bar; texts %q", tt.Texts())
+}
+
+// pluginPageInMenu reports whether the overflow lists a contributed page.
+func pluginPageInMenu(t *testing.T, tt *ui.Tester, page string) bool {
+	t.Helper()
+	clickMore(t, tt)
+	defer tt.CloseMenu()
+	for _, line := range tt.Menu() {
+		if strings.Contains(line, page) {
+			return true
+		}
+	}
+	return false
 }
 
 // A contributed command is in the palette and in the menu slot it declared, and
@@ -401,7 +429,7 @@ func TestContributedCommandLivesInThePaletteAndItsSlot(t *testing.T) {
 		t.Error("the overflow menu still holds a withdrawn plugin's item")
 	}
 	tt.CloseMenu()
-	if _, ok := tt.Find("Plugin pages"); ok {
+	if pluginPageInMenu(t, tt, "Leeches") {
 		t.Error("the plugin's page is still in navigation after it was withdrawn")
 	}
 }
@@ -462,7 +490,7 @@ func TestAFailingCommandToastsThenHidesItself(t *testing.T) {
 	tt.Key(0, ui.KeyEscape)
 
 	// Its page is untouched: one contribution's failures are its own.
-	if _, ok := tt.Find("Plugin pages"); !ok {
+	if !pluginPageInMenu(t, tt, "Leeches") {
 		t.Error("a command's failures hid the plugin's page")
 	}
 
@@ -619,10 +647,10 @@ func TestContributedPageFailsWithARetry(t *testing.T) {
 	}
 	tt.Key(ui.Cmd, ui.Key2)
 	tt.Advance(320 * time.Millisecond)
-	if _, ok := tt.Find("Leeches"); ok {
+	if pluginPageInMenu(t, tt, "Leeches") {
 		t.Error("the page is still in navigation after three failures")
 	}
-	if _, ok := tt.Find("Stale leeches"); !ok {
+	if !pluginPageInMenu(t, tt, "Stale leeches") {
 		t.Error("one page's failures hid its sibling")
 	}
 	tt.Key(ui.Cmd, ui.KeyK)
@@ -637,11 +665,9 @@ func TestContributedPageFailsWithARetry(t *testing.T) {
 func TestAPluginPageIsThePlaceBackReturnsTo(t *testing.T) {
 	a, tt := openReport(t, &fakeRunner{})
 	openReportPage(t, tt)
-	// The rail offers every page the plugin contributed, so going to the second
-	// one leaves the first behind rather than going through an area.
-	if err := tt.Click("Stale leeches"); err != nil {
-		t.Fatalf("the rail has no second page: %v", err)
-	}
+	// The overflow offers every page the plugin contributed, so going to the
+	// second one leaves the first behind rather than going through an area.
+	openPluginPage(t, tt, "Stale leeches")
 	settle(tt)
 	if a.plugin.Page.ID != "stale" {
 		t.Fatalf("the second page did not open; on %q", a.plugin.Page.ID)
@@ -681,28 +707,23 @@ func TestASessionLeavesForThePluginPageItWasEnteredFrom(t *testing.T) {
 	}
 }
 
-// A plugin page's path is the three segments a host page's is — the app, the
-// group the page belongs to, and the page — with the plugin that contributed it
-// as the group, and that segment opens the first page the plugin contributed.
-func TestAPluginPageShowsThePathAPageShows(t *testing.T) {
+// A plugin page names itself in the bar: its title takes the middle in place of
+// the area tabs, and an area key takes the user back to the areas.
+func TestAPluginPageNamesItselfInTheBar(t *testing.T) {
 	a, tt := openReport(t, &fakeRunner{})
-	openReportPage(t, tt)
-	if err := tt.Click("Stale leeches"); err != nil {
-		t.Fatalf("the rail has no second page: %v", err)
-	}
+	openPluginPage(t, tt, "Stale leeches")
 	settle(tt)
 
-	// The path names the plugin between the app and the page.
-	if _, ok := tt.Find("report"); !ok {
-		t.Fatalf("the path does not name the plugin; texts %q", tt.Texts())
+	if !tt.HasText("Stale leeches") {
+		t.Fatalf("the bar does not name the plugin page; texts %q", tt.Texts())
 	}
-	if err := tt.Click("report"); err != nil {
-		t.Fatalf("the path's group segment is not a control: %v", err)
+	if tt.HasText("Today") {
+		t.Errorf("the area tabs are still drawn on a plugin page; texts %q", tt.Texts())
 	}
+	tt.Key(ui.Cmd, ui.Key2)
 	settle(tt)
-
-	if a.plugin.Page.ID != "report" {
-		t.Fatalf("the group segment opened %q, want the plugin's first page", a.plugin.Page.ID)
+	if a.plugin.Page.ID != "" {
+		t.Fatalf("the area key left the plugin page %q up", a.plugin.Page.ID)
 	}
 }
 
@@ -722,7 +743,7 @@ func TestReenableBringsBackAHiddenContribution(t *testing.T) {
 	}
 	tt.Key(ui.Cmd, ui.Key2)
 	tt.Advance(320 * time.Millisecond)
-	if _, ok := tt.Find("Leeches"); ok {
+	if pluginPageInMenu(t, tt, "Leeches") {
 		t.Fatal("the page is still in navigation after three failures")
 	}
 
@@ -743,8 +764,8 @@ func TestReenableBringsBackAHiddenContribution(t *testing.T) {
 		t.Fatalf("the re-enable action: %v", err)
 	}
 	tt.Frame()
-	if _, ok := tt.Find("Plugin pages"); !ok {
-		t.Fatalf("re-enabling did not put the page back in the rail; texts %q", tt.Texts())
+	if !pluginPageInMenu(t, tt, "Leeches") {
+		t.Fatalf("re-enabling did not put the page back in navigation; texts %q", tt.Texts())
 	}
 }
 
@@ -812,7 +833,7 @@ func TestUndeclaredContributionsGrantNothing(t *testing.T) {
 		}
 	}
 	tt.Key(0, ui.KeyEscape)
-	if _, ok := tt.Find("Plugin pages"); ok {
+	if pluginPageInMenu(t, tt, "Leeches") {
 		t.Error("a plugin with no pages has a navigation entry")
 	}
 	if got := runner.calls(); got != 0 {
@@ -872,9 +893,7 @@ func TestFrameNeverCallsAPlugin(t *testing.T) {
 
 	// Opening the page starts the load off the frame and returns at once: the
 	// page draws its skeleton while the plugin is still working.
-	if err := tt.Click("Leeches"); err != nil {
-		t.Fatal(err)
-	}
+	openPluginPage(t, tt, "Leeches")
 	if !tt.HasText("Loading…") {
 		t.Fatalf("the page did not show a skeleton while loading; texts %q", tt.Texts())
 	}

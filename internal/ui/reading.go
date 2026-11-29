@@ -24,6 +24,7 @@ func (a *App) readingView(c *ui.Context) {
 // the rhythm under them, and what a row can do. Each runs on the UI thread.
 func (a *App) readDeps(c *ui.Context) read.Deps {
 	return read.Deps{
+		Pages: a.pageNav(c, areaRead),
 		Queue: func() []read.Item { return a.readPages.queue },
 		Archive: func() (archived, dismissed []read.Item) {
 			return a.readPages.archived, a.readPages.dismissed
