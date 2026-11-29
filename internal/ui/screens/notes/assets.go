@@ -19,9 +19,9 @@ import (
 // a relative path — ![](assets/<sha>.<ext>) — so the note stays plain text
 // that resolves wherever the library goes.
 
-// pasted is the image the paste shortcut read from the clipboard, or nil.
-// The shortcut runs between passes and the document belongs to the pass, so
-// the hand-off is one field read at the editor's next build — the same road
+// pasted is the image the editor's paste command read from the clipboard, or
+// nil. The command runs between passes and the document belongs to the pass,
+// so the hand-off is one field read at the editor's next build — the same road
 // the focus flag walks. The clipboard read is cheap and cannot race a screen
 // change: an image for a note that has moved on dies here, uninserted.
 var pasted *imageDrop
@@ -32,30 +32,31 @@ type imageDrop struct {
 	name string
 }
 
-// pasteShortcut puts the editor's paste handling on the element the editor
-// is built in. A shortcut around the focus claims the key before the focus
-// handler runs, so ⌘V with a picture on the clipboard pastes the picture —
-// which the editor's own paste would silently drop, it reading text formats
-// only — and ⌘V with text runs the editor's rich pipeline by hand, in the
-// order and formats its built-in paste reads: its own format first, then
-// HTML, RTF, Markdown, plain text. Once the shortcut claims the key the
-// editor never sees it; there is no forwarding.
-func (s *State) pasteShortcut(e ui.Element, c *ui.Context, d Deps) ui.Element {
-	return e.OnShortcut(ui.Cmd, ui.KeyV, func() {
+// pasteCommand is what the editor asks before it runs an edit command: paste
+// with a picture on the clipboard is the app's — the editor's paste reads text
+// formats only and would silently drop it — and every other command, and every
+// other clipboard, is the editor's, which pastes in its own format order. A
+// Mac's menu bar sends ⌘V as the command "paste", which neither the editor's
+// keys nor a shortcut around it ever see.
+func pasteCommand(c *ui.Context) func(name string) bool {
+	services := c.Services()
+	return func(name string) bool {
+		if name != "paste" {
+			return false
+		}
 		pasted = nil
-		services := c.Services()
 		if !hasFormat(services.ClipboardFormats(), transfer.PNG) {
-			s.richPaste(c, d)
-			return
+			return false
 		}
 		data, err := services.ReadClipboardData(transfer.PNG).Read(transfer.PNG)
 		if err != nil || len(data) == 0 {
 			slog.Warn("remit: paste image", "err", err)
 			c.Toast(locales.PasteImageFailed())
-			return
+			return true
 		}
 		pasted = &imageDrop{data: data, name: clipboardName(services)}
-	})
+		return true
+	}
 }
 
 // hasFormat says whether the clipboard's formats carry one.
@@ -85,48 +86,6 @@ func clipboardName(services ui.Services) string {
 		return ""
 	}
 	return name
-}
-
-// richPaste is the editor's own paste pipeline, run by hand when the
-// shortcut took the key and the clipboard held no picture. Formats in the
-// editor's order; the first one present with readable bytes wins. The
-// insertion is an edit of the app's, which the editor's Changed does not
-// report, so the save is here — a handler's store write, as any menu
-// action's.
-func (s *State) richPaste(c *ui.Context, d Deps) {
-	if s.Doc == nil || s.docNote == "" {
-		return
-	}
-	doc := s.Doc
-	services := c.Services()
-	formats := services.ClipboardFormats()
-	for _, format := range []transfer.Format{richtext.Format, transfer.HTML, richtext.RTF, transfer.Markdown, "text/plain"} {
-		if !hasFormat(formats, format) {
-			continue
-		}
-		data, err := services.ReadClipboardData(format).Read(format)
-		if err != nil || len(data) == 0 {
-			continue
-		}
-		switch format {
-		case richtext.Format:
-			var text richtext.Text
-			if err := text.UnmarshalJSON(data); err != nil {
-				continue
-			}
-			doc.Insert(text)
-		case transfer.HTML:
-			doc.Insert(richtext.ParseHTML(string(data)))
-		case richtext.RTF:
-			doc.Insert(richtext.ParseRTF(data))
-		case transfer.Markdown:
-			doc.Insert(richtext.ParseMarkdown(string(data)))
-		default:
-			doc.InsertText(string(data))
-		}
-		s.saveDocument(c, d)
-		return
-	}
 }
 
 // takeImages turns this pass's pictures — the pasted one and the picture

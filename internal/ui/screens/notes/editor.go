@@ -85,9 +85,10 @@ func (s *State) editorView(c *ui.Context, tk design.Tokens, d Deps) {
 				}
 
 				// EditorBase, not Editor: the paper is the surface, so the editor
-				// brings no box of its own. The wrapping row takes the paste
-				// shortcut and dropped files: a picture pasted or dragged in
-				// is stored in the library and inserted at the caret (#152).
+				// brings no box of its own. The wrapping row takes dropped files
+				// and the width for the gutter; a picture pasted in is stored in
+				// the library and inserted at the caret (#152), through the
+				// editor's own paste command so the menu bar's ⌘V reaches it.
 				editor := ui.Row(c)
 				drops := editor.DroppedFiles()
 				over := editor.FileDragOver()
@@ -99,9 +100,10 @@ func (s *State) editorView(c *ui.Context, tk design.Tokens, d Deps) {
 				editor.Children(func() {
 					s.blockHighlight(c, tk, boxes)
 					if richtext.EditorBase(c, s.Doc, richtext.EditorOptions{
-						Label: msgs.NoteBody(),
-						Font:  noteFont(tk),
-						Theme: noteTheme(tk),
+						Label:     msgs.NoteBody(),
+						Font:      noteFont(tk),
+						Theme:     noteTheme(tk),
+						OnCommand: pasteCommand(c),
 					}).Grow(1).MinHeight(tk.Control * 12).Bind(&s.body).Changed() {
 						edited = true
 					}
@@ -112,7 +114,6 @@ func (s *State) editorView(c *ui.Context, tk design.Tokens, d Deps) {
 					s.slashMenu(c, tk, msgs, boxes)
 				})
 				s.slashShortcuts(c, editor)
-				s.pasteShortcut(editor, c, d)
 				if len(drops) > 0 || pasted != nil {
 					s.takeImages(c, d, drops)
 				}

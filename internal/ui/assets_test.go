@@ -107,9 +107,10 @@ func TestPastedPictureClipboardIsStoredAndInserted(t *testing.T) {
 	notesEditor(t, a, tt, seed.writing.Title)
 
 	// A screenshot's clipboard: a picture and nothing else, which the
-	// editor's own paste would silently drop.
+	// editor's own paste would silently drop. A Mac's menu bar sends ⌘V as
+	// the command, which no key event carries.
 	tt.SetClipboardData(transfer.New(transfer.NewItem(transfer.Bytes(transfer.PNG, pngBytes(t)))))
-	tt.Key(ui.Cmd, ui.KeyV)
+	tt.Command("paste")
 	tt.Frame()
 	tt.Advance(320 * time.Millisecond)
 
