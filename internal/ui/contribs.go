@@ -31,7 +31,7 @@ type pluginUI struct {
 	commanders map[string]ext.Commander
 	// pages is the page runtime: each page's tree, error, in-flight flag, the
 	// context it was loaded in and its failures. One field and one state
-	// machine (docs/specs/plugin-system.md P5): the window reads it and runs the
+	// machine: the window reads it and runs the
 	// jobs it hands out, and never keeps a rule of its own beside it.
 	pages *pages.Runtime
 	// views is each page's drawing state — the tab chosen, the branch opened, the

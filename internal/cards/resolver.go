@@ -2,7 +2,7 @@
 // derives typed cards — which type a block becomes, with which field values —
 // and the host template engine renders the faces. This is the one door every
 // caller goes through — the app, the agent API and the golden set — so a card
-// reads the same everywhere (ADR 0007's "shapes live in one place").
+// reads the same everywhere.
 package cards
 
 import (

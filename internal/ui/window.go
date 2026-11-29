@@ -246,7 +246,7 @@ func (a *App) shortcuts(c *ui.Context) {
 
 // ShowAbout opens the About window above parent, or brings it back to the
 // front when it is already open. Opening a window is assembly, so it lives
-// here and the page lives in its own package (ADR 0009).
+// here and the page lives in its own package.
 func (a *App) ShowAbout(parent *mygo.Window) {
 	if a.aboutWin != nil {
 		a.aboutWin.Focus()

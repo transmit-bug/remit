@@ -37,7 +37,7 @@ type State struct {
 // Deps is what the page asks of the app: the day's queue as the last load left
 // it, the note the day is written in, the plugin items it holds, and one
 // function per thing the user can do. Every action runs on the UI thread and
-// the app does the writing (ADR 0004); the frame asks the store for nothing.
+// the app does the writing; the frame asks the store for nothing.
 type Deps struct {
 	// Today is the day's queue: the notes to read, the notes read but not yet
 	// excerpted, and the cards due, in the order they should be worked.

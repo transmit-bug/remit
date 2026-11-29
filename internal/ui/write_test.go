@@ -735,7 +735,7 @@ func TestNoteRowMenuDeletesTheNote(t *testing.T) {
 
 // The page's numbers are the user's: notes and cards. A block is how the store
 // keeps a paragraph, so counting blocks would report a number the reader never
-// asked for, in a word the interface never uses — the ui-composition gate
+// asked for, in a word the interface never uses — the gate
 // TestThePageCountsCardsNotBlocks.
 func TestThePageCountsCardsNotBlocks(t *testing.T) {
 	msgs := locales.In("en")

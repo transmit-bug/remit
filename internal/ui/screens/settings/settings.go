@@ -71,7 +71,7 @@ type Deps struct {
 	// Reenable gives a plugin another try, over both of its counts: the
 	// plugin-level streak is cleared and its runner opened again, and the counts
 	// that hid its failed contributions go, so the entries show again. The two
-	// counts stay separate; the action is one (docs/specs/plugin-system.md P1).
+	// counts stay separate; the action is one.
 	Reenable func(*ui.Context, string)
 
 	// SetAgent starts or stops the agent API now, and remembers the choice.

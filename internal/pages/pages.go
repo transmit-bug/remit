@@ -35,7 +35,7 @@ import (
 // settings page cannot read a count that disagrees with what shows. The count is
 // per page, so a broken page never carries its plugin's commands away with it
 // (docs/specs/plugins/ui.md §8) — the plugin-level layer is the supervisor's and
-// stays separate (docs/specs/plugin-system.md P1).
+// stays separate.
 type Runtime struct {
 	failures *contrib.Failures
 	pages    map[string]*page

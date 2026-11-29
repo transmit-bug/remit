@@ -16,7 +16,7 @@
 // editor the note is written in, the split widths and the panel's tab. What the
 // store owns — the notes, their cards, the backlinks — arrives through Deps, and
 // every write goes back through it to the app, which owns the store, the reload
-// and the card gestures (ADR 0004).
+// and the card gestures.
 package notes
 
 import (
@@ -167,7 +167,7 @@ const (
 
 // State is the notebook's session: the note open now, its draft, and the one
 // document editor the note is written in. A note is a document whose paragraphs
-// are addressable (ADR 0005); the per-block form is gone.
+// are addressable; the per-block form is gone.
 type State struct {
 	// Selected is the note the list chose.
 	Selected string

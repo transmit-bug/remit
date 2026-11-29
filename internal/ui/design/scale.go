@@ -53,7 +53,7 @@ const (
 	WelcomeWidth float32 = 640
 	// BoardWidth is a board page's measure: a graph needs the room a paragraph
 	// does not, so the page holding one takes the window's widest column and the
-	// host scales the board's own space into it (ui-redesign-v2 §6.4).
+	// host scales the board's own space into it.
 	BoardWidth float32 = 1120
 	// BoardNodeHeight is a board node's floor, and where its connections meet it:
 	// one token for both, so an edge lands on the card it joins.

@@ -11,7 +11,7 @@ import (
 )
 
 // An asset is a non-text file a note carries — today, an image. It lives in
-// the library's assets/ directory named by its own content (ADR 0003), so the
+// the library's assets/ directory named by its own content, so the
 // same picture dropped twice is stored once and a note references it by a
 // relative path that survives a move or a copy of the library.
 

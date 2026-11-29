@@ -14,7 +14,7 @@ import (
 )
 
 // todayView draws the Today screen: the page itself lives in its own package,
-// and this hands it the day the app loaded and the app's own actions (ADR 0004).
+// and this hands it the day the app loaded and the app's own actions.
 func (a *App) todayView(c *ui.Context) {
 	today.View(c, &a.today, a.todayDeps(c))
 }
@@ -51,8 +51,8 @@ func (a *App) todayDeps(c *ui.Context) today.Deps {
 // and it runs on entering Today and after every write.
 //
 // The budget and the excerpt slots are the library's own presets: what a day
-// holds follows the material, and the settings page writes the same numbers
-// (ADR 0011). The reading limits pace new material as the library asks.
+// holds follows the material, and the settings page writes the same numbers.
+// The reading limits pace new material as the library asks.
 func (a *App) loadToday() {
 	a.today.Loaded, a.today.Err = false, ""
 	a.todayDay, a.todayTomorrow = queue.Today{}, 0

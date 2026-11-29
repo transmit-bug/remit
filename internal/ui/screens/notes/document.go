@@ -9,8 +9,8 @@ import (
 // DocumentText is the note as the editor holds it: its paragraphs, separated by
 // a blank line, without the markers that carry their identity.
 //
-// The markers live in the file, not in the editor (ADR 0005's "the editor hides
-// it"). They are kept out of the text the user types in because the editor's
+// The markers live in the file, not in the editor: the editor hides
+// them. They are kept out of the text the user types in because the editor's
 // caret can come to rest inside one — at the end of a paragraph, or a few
 // characters before the end — and then keystrokes split the id and the paragraph
 // loses the card that pointed at it. Identity is re-attached on save, by place.

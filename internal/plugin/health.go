@@ -9,7 +9,7 @@ import (
 // HealthState is how a plugin stands at the plugin level. It is not the
 // contribution level: three failed calls stop the plugin whole, while three
 // failures of one contributed command or page hide that one entry
-// (docs/specs/plugin-system.md P1: 两层失败不合并).
+// (两层失败不合并).
 type HealthState string
 
 const (
@@ -28,7 +28,7 @@ const (
 
 // Fallback is a role a plugin could not play and the plugin that plays it
 // instead: the one this build ships for that role. It is the fallback a reader
-// sees; the log line is the other (docs/specs/plugin-system.md P1: 回退写进
+// sees; the log line is the other (回退写进
 // Health，不是静默换人).
 type Fallback struct {
 	Role   string // the role, one of core.Role*
@@ -38,7 +38,7 @@ type Fallback struct {
 // Health is what the supervisor knows about one plugin now: the state, the count
 // behind it, the raw reason it is in it, and the roles it lost. The reason is the
 // plugin's or the host's own words — never translated over, never timestamped
-// (docs/specs/plugin-system.md P1: Health 是状态加原始原因).
+// (Health 是状态加原始原因).
 type Health struct {
 	State    HealthState
 	Failures int
@@ -85,7 +85,7 @@ func (s *Supervisor) healthLocked(name string) Health {
 //
 // It is one half of the settings page's one action; the contribution layer's
 // counts and hidden set are the window's own and are cleared beside it
-// (docs/specs/plugin-system.md P1: 重新启用是一个用户动作、两个内部计数).
+// (重新启用是一个用户动作、两个内部计数).
 func (s *Supervisor) Reenable(name string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -123,7 +123,7 @@ func (e disabledError) Error() string {
 // disabledLocked is why a role cannot use name: it is open and three failures
 // stopped it. A stopped runner plays nothing — every call answers ErrDisabled —
 // so its role takes the built-in, the same road a plugin that will not start
-// takes (docs/specs/plugin-system.md P1: 停用之后回退内置 runner).
+// takes (停用之后回退内置 runner).
 func (s *Supervisor) disabledLocked(name string) error {
 	runner, ok := s.open[name].(*ext.JSRunner)
 	if !ok {

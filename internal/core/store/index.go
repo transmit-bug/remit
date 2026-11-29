@@ -35,7 +35,7 @@ import (
 const schemaVersion = "13"
 
 // schema is the index. It holds nothing the text sources do not: every table
-// here can be dropped and rebuilt from notes, cards and reviews (ADR 0003). It
+// here can be dropped and rebuilt from notes, cards and reviews. It
 // answers what a walk over the files cannot — what is due, how much is left,
 // what lost its source, which text a search matches — and it is what an open
 // reads when the sources have not changed.

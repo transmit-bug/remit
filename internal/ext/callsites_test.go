@@ -20,7 +20,7 @@ import (
 //
 // The regression this guards is the one P2 was cut for: a business call site that
 // spells a hook again, so one hook's shapes live in five packages and a rename
-// crosses all of them (docs/specs/plugin-system.md, P2 ②). Reading the tree is the
+// crosses all of them. Reading the tree is the
 // only way to see it — a call site compiles perfectly well against a by-name door.
 //
 // Tests are out of scope. A test may stand in for a substrate and answer a hook's

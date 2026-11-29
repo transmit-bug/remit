@@ -12,7 +12,7 @@ import (
 // cardPlugin is the extension that answers what a paragraph asks, as the window
 // holds it: the capability the supervisor resolved for the role, and the stamp
 // its cards carry. It is an ordinary extension — the one the app ships is loaded
-// through the same loader and capability rules as any other (ADR 0006/0007) — and
+// through the same loader and capability rules as any other — and
 // the window never starts one of its own.
 //
 // A library without one still works: no paragraph makes a new card, and a card
@@ -42,7 +42,7 @@ func (c *cardPlugin) resolver(types []core.Type) *cards.Resolver {
 }
 
 // schedulerPlugin is the extension that decides scheduling policy and says what
-// a finished session is worth: the arithmetic stays the app's (ADR 0007).
+// a finished session is worth: the arithmetic stays the app's.
 type schedulerPlugin struct {
 	scheduler  ext.Scheduler
 	summariser ext.Summariser

@@ -13,7 +13,7 @@ import (
 // The board is a page a plugin contributed and the host draws: the page names the
 // places, and the window resolves them against the library it holds, so a node
 // goes to a block that a hand edit has moved on and the words beside it are the
-// ones the library has now (ui-redesign-v2 §6.4).
+// ones the library has now.
 
 // boardPage answers the contributed page that places a block on its board: the
 // page whose data, as the last load left it, names that block. It reads the

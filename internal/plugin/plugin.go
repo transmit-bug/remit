@@ -2,7 +2,7 @@
 // Discovery, the enabled list, role resolution, one runner per manifest name,
 // warm-up, the library a capability call reaches and close all live here, so
 // the window asks for what it draws instead of deciding how a plugin starts,
-// and every entry point asks the same owner (docs/specs/plugin-system.md, P1).
+// and every entry point asks the same owner.
 //
 // It depends on internal/ext and internal/core, never on the store: a library
 // hands it the names it enabled and the roles it chose, as data, so the
@@ -26,7 +26,7 @@ import (
 
 // Role is the runner that plays one of a library's roles: callable, and warm —
 // a role's plugin pays the load cost at activation so the first review does not
-// (ADR 0006). A role takes a js plugin only, so a Role is always one of those.
+// pay it. A role takes a js plugin only, so a Role is always one of those.
 type Role interface {
 	ext.Hook
 	Warm() error
@@ -70,7 +70,7 @@ type Supervisor struct {
 	// than for one resolver: the agent API builds its source when a listener
 	// starts, and a text does not make a different card because the listener was
 	// restarted. Its keys name the plugin and the type table, so a library that
-	// switched either hits nothing (docs/specs/plugin-system.md P4).
+	// switched either hits nothing.
 	cache *cards.Cache
 	// host is the library a capability call reaches now, as a provider: a runner
 	// starts before a library is open — a role's must, its policy is what the
@@ -96,7 +96,7 @@ func New(dir string) *Supervisor {
 
 // Resolve resolves the plugin a library names for a role and warms it. It is
 // called before the library opens, once per role, because what schedules has to
-// be in place before the index replays (ADR 0007, store's layout).
+// be in place before the index replays.
 //
 // A role takes a js plugin only, and that rule is checked here, once, before
 // anything starts (see jsOnly). fallback is what plays the role when the name
@@ -112,7 +112,7 @@ func (s *Supervisor) Resolve(role, name, fallback string) Role {
 	if err == nil {
 		// A plugin three failures stopped plays nothing: its role takes the
 		// built-in, the same road a plugin that will not start takes
-		// (docs/specs/plugin-system.md P1: 停用之后回退内置 runner).
+		// (停用之后回退内置 runner).
 		err = s.disabledLocked(name)
 	}
 	if err != nil {
@@ -161,8 +161,7 @@ func (s *Supervisor) Resolve(role, name, fallback string) Role {
 // plugin playing the card role, with the library's own card types. Every path
 // that makes a card takes its resolver from here — the window, the loopback
 // agent API and a plugin's remit.cards.create — so which plugin derives is
-// answered once and each card carries that plugin's stamp (docs/specs/
-// plugin-system.md P1: derivation has one road).
+// answered once and each card carries that plugin's stamp (derivation has one road).
 //
 // A card role that resolved to nothing answers the same resolver with no
 // plugin: internal/cards then makes no card and a card reads its own
@@ -307,7 +306,7 @@ func (s *Supervisor) roleLocked(name string) (ext.Hook, error) {
 }
 
 // jsOnly is the roles' rule, in one place and before anything starts: a role
-// runs on js only, because every hook a role carries is a js one (ADR 0006, no
+// runs on js only, because every hook a role carries is a js one (no
 // exec plugin can answer them). The app's own are js and come from the binary;
 // anything else must be installed and must say "js" in its manifest.
 func (s *Supervisor) jsOnly(name string) error {
@@ -325,7 +324,7 @@ func (s *Supervisor) jsOnly(name string) error {
 }
 
 // roleRuntimeError is a role naming a plugin no role can run: the two runtimes
-// are not interchangeable, and every hook a role carries is a js one (ADR 0006).
+// are not interchangeable, and every hook a role carries is a js one.
 // It is a type so the refusal is reported as the substrate rule it is, rather
 // than as "a role's plugin did not start".
 type roleRuntimeError struct{ name string }
@@ -347,7 +346,7 @@ func (s *Supervisor) startLocked(name string) (ext.Hook, error) {
 	hook, err := s.build(name)
 	if err != nil {
 		// What will not start is remembered: Health reports it and Reenable is the
-		// way back (docs/specs/plugin-system.md P1).
+		// way back.
 		s.broken[name] = err.Error()
 		return nil, err
 	}

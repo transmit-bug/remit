@@ -577,7 +577,7 @@ func cardKey(np *notePlan, row dbCard) string {
 }
 
 // stableID mints the kind of ID Remit validates (kind plus 128 bits) from an
-// Anki identity, so re-import finds the entity it created before. ADR 0003 asks
+// Anki identity, so re-import finds the entity it created before. The library asks
 // for random IDs; a derived one is the price of idempotence without a store
 // change, and it is still stable under edits.
 func stableID(kind, key string) core.ID {

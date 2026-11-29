@@ -281,7 +281,7 @@ func TestJSPoolWarmAndReuse(t *testing.T) {
 }
 
 // A pooled runtime is kept, not thrown away: module-level state survives from
-// one call to the next. This is the trade ADR 0006 accepted for not paying a
+// one call to the next. This is the trade accepted for not paying a
 // load per call, written down as a test so a change to the pool is a decision.
 func TestJSPoolKeepsModuleState(t *testing.T) {
 	dir := writeJS(t, manifestFor("counting"), `
@@ -375,7 +375,7 @@ func (h *fullDisk) SetPluginData(string, string) error {
 // A host failure is the app's to answer for, not the plugin's: three refused
 // writes neither stop the plugin nor move its streak, and a fourth call still
 // reaches the engine. The regression this guards: a disk filling up disables a
-// plugin that behaved (docs/specs/plugin-system.md P1: 失败要分归属).
+// plugin that behaved (失败要分归属).
 func TestAHostFailureIsNotAStrike(t *testing.T) {
 	host := &fullDisk{}
 	dir := writeJS(t, manifestFor("saver", ext.CapStoreOwn), `

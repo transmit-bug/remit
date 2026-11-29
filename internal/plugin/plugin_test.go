@@ -81,7 +81,7 @@ func (h *fakeHook) Close() error { h.closed[h.name]++; return nil }
 // A role resolved before a library opens is the one that answers after it: bound
 // to a library, warmed once, never restarted. The regression this guards: the
 // bind closed the runners a role held and emptied the cache, leaving the role's
-// runner without a host and closed (docs/specs/plugin-system.md, defect A).
+// runner without a host and closed.
 func TestARoleStartsOnceAndSurvivesTheBind(t *testing.T) {
 	f := newFake(t, "acme")
 	role := f.sup.Resolve(core.RoleReviewSchedule, "acme", "scheduler")
@@ -240,7 +240,7 @@ func TestCardResolverWithoutARoleDerivesNothing(t *testing.T) {
 // A role takes a js plugin only: the rule is checked before anything starts, said
 // once in the log, and the role falls back to the plugin this build ships for it.
 // The regression this guards: a role that accepts what the enabled list accepts,
-// spawning a process it can never ask a hook of (ADR 0006).
+// spawning a process it can never ask a hook of.
 func TestARoleTakesJSOnly(t *testing.T) {
 	root := t.TempDir()
 	installProcessPlugin(t, root, "probe")
@@ -298,7 +298,7 @@ func TestARoleFallsBackWhenItsPluginWillNotStart(t *testing.T) {
 	}
 }
 
-// The enabled list takes both substrates (ADR 0006): a process plugin starts and
+// The enabled list takes both substrates: a process plugin starts and
 // is answered by Enabled, so the app still hears it. The regression this guards: a
 // registry that only builds js runners drops a plugin the library enabled.
 func TestTheEnabledListTakesAProcessPlugin(t *testing.T) {
@@ -446,7 +446,7 @@ func derive(t *testing.T, hook ext.Hook, text string) ([]ext.DerivedCard, error)
 // build ships for it, and the role is the built-in's. The regression this
 // guards: a stopped role plugin used as if it worked, every call answering
 // ErrDisabled and the cards it should have made silently missing
-// (docs/specs/plugin-system.md P1: 停用之后回退内置 runner).
+// (停用之后回退内置 runner).
 func TestARoleFallsBackWhenItsPluginIsDisabled(t *testing.T) {
 	s := realPlugins(t, "acme")
 	role := s.Resolve(core.RoleCardsDerive, "acme", "cards")
@@ -725,8 +725,7 @@ func (f *fakeCard) times() int {
 // What the card role answered belongs to the supervisor, not to a resolver: the
 // agent API builds a resolver per listener, and a listener that restarts — a token
 // rotation restarts one — must not ask the plugin again for a text it answered.
-// The regression this guards: the cache inside the resolver, which died with it
-// (docs/specs/plugin-system.md P4).
+// The regression this guards: the cache inside the resolver, which died with it.
 func TestCardResolverKeepsItsAnswersAcrossResolvers(t *testing.T) {
 	fake := &fakeCard{name: builtin.CardsName, id: "test.cards"}
 	s := New(t.TempDir())

@@ -1,6 +1,6 @@
 // Package store keeps a Remit library on disk.
 //
-// A library is one directory (ADR 0003):
+// A library is one directory:
 //
 //	remit.json            format version and FSRS parameters
 //	notes/<slug>-<id>.md  plaintext note; a referencable block ends with ^block_…
@@ -59,7 +59,7 @@ const (
 // keep. It is the agent API's data format version too.
 const FormatVersion = "remit/3"
 
-// legacyFormat is what a library written before presets declares (ADR 0011).
+// legacyFormat is what a library written before presets declares.
 const legacyFormat = "remit/2"
 
 // Errors a caller is expected to handle rather than report as a bug.
@@ -1770,8 +1770,8 @@ func (l *Library) LostCards() ([]core.Card, error) {
 	return cards, nil
 }
 
-// effective is the lifecycle a card is in. A review never rewrites a card file
-// (ADR 0003), so the step out of "new" is derived from the log: a card with live
+// effective is the lifecycle a card is in. A review never rewrites a card file,
+// so the step out of "new" is derived from the log: a card with live
 // reviews has been learned, and the last rating says whether it is still being
 // learned.
 func effectiveStatus(stored core.Status, state schedule.State) core.Status {

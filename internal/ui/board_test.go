@@ -79,8 +79,7 @@ func placesOf(notes ...core.Note) []boardPlace {
 // boardTree is a whiteboard page's data as the contract allows it: a board of the
 // places, each node naming the block it stands for and where it sits, with a line
 // from each node to the next. The words beside a node are the page's own, and the
-// host reads the place from the node — a board names a coordinate, never a pixel
-// (ui-redesign-v2 §6.4).
+// host reads the place from the node — a board names a coordinate, never a pixel.
 func boardTree(places []boardPlace) string {
 	nodes := make([]string, len(places))
 	var edges []string

@@ -22,7 +22,7 @@ import (
 
 // recallView draws the recall area's queue: the page itself lives in its own
 // package, and this hands it the queue the app derived and the app's own
-// actions (ADR 0004).
+// actions.
 func (a *App) recallView(c *ui.Context) {
 	recall.View(c, &a.recall, a.recallDeps(c))
 }

@@ -5,7 +5,7 @@ import "strings"
 // MarkerSigil starts the ID a referencable paragraph ends with. It is the app's
 // convention inside the document, not the file format's: a paragraph of a note
 // that a card points at carries it, in plain text, so that identity survives
-// editing, reordering and any Markdown tool (ADR 0005).
+// editing, reordering and any Markdown tool.
 const MarkerSigil = "^"
 
 // BlockKind is the tag a block's identifier carries: the paragraphs of a note

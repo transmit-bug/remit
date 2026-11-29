@@ -9,7 +9,7 @@
 // a library it had already changed — and a check must write nothing. What the
 // doctor does borrow is the file format: store's decoders, the index's own
 // status query and its rebuild, so a card, a type, a log line and the index are
-// read by the one implementation that writes them (ADR 0003, ADR 0008).
+// read by the one implementation that writes them.
 //
 // Repair is deliberately narrow. The sources of truth — notes, cards, types,
 // assets, remit.json and reviews.jsonl — are never touched, because there is no

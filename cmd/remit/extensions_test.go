@@ -52,7 +52,7 @@ func TestExtensionsGiveAContributedPageTheLibrary(t *testing.T) {
 	}
 }
 
-// The enabled list takes both runtimes (ADR 0006): an exec plugin starts when the
+// The enabled list takes both runtimes: an exec plugin starts when the
 // library binds and still hears its events. The regression this guards: a bind
 // that starts only js plugins drops a process plugin the library enabled, and its
 // on_event never runs.

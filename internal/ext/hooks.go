@@ -29,7 +29,7 @@ const (
 
 // caller is a started extension as one hook call needs it: the one call shape
 // both substrates answer, and the wire's own door. It is unexported, and that is
-// the second half of P2's cut (docs/specs/plugin-system.md, P2 ②): the app holds
+// the second half of P2's cut: the app holds
 // capabilities, so a hook is named in this package and nowhere else. A test's
 // stand-in answers a capability instead of a wire (see HooksOf).
 type caller interface {

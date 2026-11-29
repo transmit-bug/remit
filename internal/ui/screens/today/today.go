@@ -6,7 +6,7 @@
 // tomorrow holds.
 //
 // It is a leaf: it reads State and Deps, draws, and reports what the user chose
-// through callbacks (ADR 0004, ADR 0009). Nothing here reads the store, a clock
+// through callbacks. Nothing here reads the store, a clock
 // or the disk — the app builds the day before the frame draws it — and nothing
 // here imports package ui or a sibling screen.
 package today

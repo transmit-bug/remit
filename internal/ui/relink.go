@@ -38,7 +38,7 @@ func (a *App) openRelink(c *ui.Context, card core.ID) {
 }
 
 // relinkView draws the picker over the window; the picker itself lives in its
-// own package, and this hands it what it asks of the app (ADR 0009).
+// own package, and this hands it what it asks of the app.
 func (a *App) relinkView(c *ui.Context) {
 	relink.View(c, &a.relink, a.relinkDeps(c))
 }

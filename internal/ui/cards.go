@@ -161,7 +161,7 @@ func (a *App) makeCardAtCaret(c *ui.Context) {
 // cardEditState is the card a dialog edits: the card itself, or the block a card
 // would point at when it has none, with one value per field of its type. The
 // fields follow the type's template, so a type a plugin supplies is edited with
-// its own fields (ui-redesign-v2 §4.4 S18).
+// its own fields.
 type cardEditState struct {
 	open   bool
 	block  core.ID     // the block the card points at
@@ -514,7 +514,7 @@ type cardHistoryRow struct {
 }
 
 // openCardDetail shows one card's source and its schedule history: what a card
-// table row and a block inspector's card row open (ui-redesign-v2 §4.4 S19).
+// table row and a block inspector's card row open.
 func (a *App) openCardDetail(c *ui.Context, id core.ID) {
 	card, ok := a.data.card(id)
 	if !ok {

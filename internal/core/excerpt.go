@@ -6,7 +6,7 @@ import (
 
 // Excerpt is the block an excerpt makes: the text taken from a source block, and
 // the reference back to the block it came from. Both live in one block because a
-// block is the unit of reference (ADR 0002/0005): the reference travels with the
+// block is the unit of reference: the reference travels with the
 // passage, the derived index reads it as a link from the child note to the
 // source, and a card made from the excerpt keeps the way back.
 //

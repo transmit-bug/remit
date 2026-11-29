@@ -64,7 +64,7 @@ type BoardOptions struct {
 // have to rebuild focus, keyboard activation and assistive technology inside a
 // painter, which is what mygo-components forbids; ui.GridView places cells
 // rather than nodes, and ui.List has no coordinates. Checked against MyGo
-// v0.8.1 (ui-redesign-v2 §6.4).
+// v0.8.1.
 func Board(c *ui.Context, o BoardOptions) ui.Element {
 	// At the smallest window the graph becomes the list: see boardList.
 	if w, _ := c.Size(); float32(w) <= design.BreakpointSmall {

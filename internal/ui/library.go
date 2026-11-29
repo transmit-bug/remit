@@ -170,7 +170,7 @@ func (a *App) install(c *ui.Context, dir string) {
 
 // startView draws the window before a library is open: the screen itself lives
 // in its own package, and this hands it the place, the libraries opened before
-// and the app's own actions (ADR 0004). The screen keeps its list's state
+// and the app's own actions. The screen keeps its list's state
 // between frames, so it is drawn from the app's own value.
 func (a *App) startView(c *ui.Context) {
 	start.View(c, &a.welcome, a.startDeps())
@@ -404,8 +404,7 @@ func (a *App) reload() {
 // keeps the one it has while that one was built for this library's plugin and
 // type table: every write ends in a reload, and rating a card does not change
 // what its paragraph makes. A switched plugin, or a type whose fields, version or
-// templates were edited, is a different resolver, so nothing old hits
-// (docs/specs/plugin-system.md P4).
+// templates were edited, is a different resolver, so nothing old hits.
 func (a *App) cardResolver() *cards.Resolver {
 	types := a.lib.Types()
 	if a.resolver.Serves(a.cardProducer(), types) {

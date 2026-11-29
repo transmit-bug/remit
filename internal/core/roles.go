@@ -1,6 +1,6 @@
 package core
 
-// The plugin roles a library chooses one plugin for (ADR 0007: roles, not
+// The plugin roles a library chooses one plugin for (roles, not
 // ordering). A role names a job, never a plugin: the library's remit.json says
 // which plugin plays it, and the built-in plays it while the library names
 // none.

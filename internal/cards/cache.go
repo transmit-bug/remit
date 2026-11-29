@@ -26,7 +26,7 @@ const DefaultBound = 1024
 // table it was asked with — and to the block's text, so a resolver built for the
 // same identity reads what was already asked, where an edited type or a switched
 // plugin hits nothing. A failure is an answer too: a plugin that throws is asked
-// once, not once a frame (docs/specs/plugin-system.md P4).
+// once, not once a frame.
 //
 // One cache is safe for every goroutine that asks it. The agent API's source is
 // reached by every HTTP handler at once, and it shares its cache with every

@@ -34,7 +34,7 @@ type Plugin struct {
 	Hidden []string
 	// Health is how the plugin itself stands: three failed calls stop it whole,
 	// which is not the count above — that one hides a single contribution
-	// (docs/specs/plugin-system.md P1: 两层失败不合并).
+	// (两层失败不合并).
 	Health PluginHealth
 }
 
@@ -58,7 +58,7 @@ type PluginFallback struct {
 
 // The plugin-level states a row draws. A plugin is stopped whole by three failed
 // calls; the count beside the contributions hides one command or page instead
-// (docs/specs/plugin-system.md P1: 两层失败不合并).
+// (两层失败不合并).
 const (
 	HealthOK       = "ok"
 	HealthFailing  = "failing"

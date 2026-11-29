@@ -33,7 +33,7 @@ const (
 // app's, not the extension's: an extension cannot widen them.
 const (
 	DefaultJSTimeout = time.Second
-	DefaultJSMemory  = 64 << 20 // ADR 0006: 64 MiB per runtime.
+	DefaultJSMemory  = 64 << 20 // 64 MiB per runtime.
 )
 
 // ErrTimeout is a call that outlived its budget and was interrupted.
@@ -55,7 +55,7 @@ var ErrNoLibrary = errors.New("ext: no library yet")
 // ErrDisabled is a call to an extension that failed three times in a row.
 // Re-enabling is Reset, and it is the caller's call to make: one user action in
 // the settings page, over this count and the window's contribution one
-// (docs/specs/plugin-system.md P1: 重新启用是一个用户动作、两个内部计数).
+// (重新启用是一个用户动作、两个内部计数).
 var ErrDisabled = errors.New("ext: the extension is disabled")
 
 // JSLimits bound one call to an in-process extension.
@@ -80,7 +80,7 @@ func (l JSLimits) withDefaults() JSLimits {
 // HooksOf, one interface per job), and asking a hook is this package's own door —
 // a capability resolves its hook id against the call table and both substrates
 // answer it, so a built-in extension gets no path a downloaded one does not have
-// (docs/specs/plugin-system.md, P2 ②: 按名调用离开接口).
+// (按名调用离开接口).
 type Hook interface {
 	Name() string
 	Close() error
@@ -88,7 +88,7 @@ type Hook interface {
 
 // JSRunner is an in-process extension. Its source is compiled once and loaded
 // into a pool of runtimes that live for the runner's life, not one per call.
-// That is a deliberate trade from ADR 0006: the old one-runtime-per-call
+// That is a deliberate trade from the old one-runtime-per-call
 // design threw away everything a call left behind, while a pooled runtime
 // keeps it — a module-level global one hook set is still there for the next
 // call. What still does not cross a call is the memory budget (per runtime,
@@ -120,12 +120,12 @@ type JSRunner struct {
 	reason string
 }
 
-// runtimePoolSize is the pool depth ADR 0006 rules on: two per extension.
+// runtimePoolSize is the pool depth: two per extension.
 const runtimePoolSize = 2
 
 // strikeLimit is how many failed calls in a row stop an extension whole. It is
 // the plugin level, and the window's contribution level counts three failures of
-// one command or page separately (docs/specs/plugin-system.md P1: 两层失败不合并).
+// one command or page separately (两层失败不合并).
 const strikeLimit = 3
 
 // OpenJS loads the JavaScript extension in dir: the same manifest, the same
@@ -203,7 +203,7 @@ func (r *JSRunner) Identity() string { return r.manifest.ID }
 func (r *JSRunner) Revision() string { return r.manifest.Version }
 
 // Warm fills the pool at activation, so the first call pays no load cost and a
-// syntax error surfaces while enabling rather than mid-review (ADR 0006).
+// syntax error surfaces while enabling rather than mid-review.
 // Warming twice is a no-op. A runner that was never warmed still works: call
 // loads lazily.
 func (r *JSRunner) Warm() error {
@@ -266,7 +266,7 @@ func (r *JSRunner) put(rt *moejs.Runtime) {
 // Streak is the runner's account of its consecutive failures: how many in a row,
 // whether they stopped it, and the raw reason the last one gave. It is the plugin
 // level of "failed n times" — the count a contribution keeps is the window's
-// (docs/specs/plugin-system.md P1: 两层失败不合并).
+// (两层失败不合并).
 func (r *JSRunner) Streak() (failures int, disabled bool, reason string) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -276,7 +276,7 @@ func (r *JSRunner) Streak() (failures int, disabled bool, reason string) {
 // Reset gives a stopped runner another try: the streak, the reason and the
 // pooled runtimes go, so the next call runs on a runtime that never saw the
 // failure. The step is the user's — one action over both counters
-// (docs/specs/plugin-system.md P1: 重新启用) — never something a call does for
+// (重新启用) — never something a call does for
 // itself.
 func (r *JSRunner) Reset() {
 	r.mu.Lock()
@@ -394,7 +394,7 @@ func (r *JSRunner) call(method string, params, out any) error {
 		case IsHostError(err):
 			// The host's own failure — a refused write, a full disk. It is the
 			// app's to answer for, so it is logged and the streak does not move
-			// (docs/specs/plugin-system.md P1: 失败要分归属).
+			// (失败要分归属).
 			slog.Warn("remit: a capability call failed in the host",
 				"extension", r.manifest.Name, "method", method, "err", err)
 		default:
@@ -503,7 +503,7 @@ type eventJSON struct {
 
 // stateJSON is a card's FSRS state as it crosses into a plugin. It is the
 // host's shape, opaque to the plugin: the plugin carries it back unchanged and
-// does not read it (ADR 0007 — the maths stays the host's).
+// does not read it: the maths stays the host's.
 type stateJSON struct {
 	Stability  float64 `json:"stability"`
 	Difficulty float64 `json:"difficulty"`

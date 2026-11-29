@@ -13,8 +13,7 @@ import (
 // counters: the supervisor clears the plugin-level count and opens the runner
 // again, and the contribution layer clears its counts and its hidden set. The
 // counts stay separate — a broken page never takes the plugin's commands with it
-// — so the page draws one button over both (docs/specs/plugin-system.md P1:
-// 重新启用是一个用户动作、两个内部计数).
+// — so the page draws one button over both (// 重新启用是一个用户动作、两个内部计数).
 func (a *App) reenable(c *ui.Context, name string) {
 	if a.plugins != nil {
 		if err := a.plugins.Reenable(name); err != nil {

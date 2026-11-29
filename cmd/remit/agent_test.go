@@ -137,8 +137,7 @@ func TestAgentServiceFollowsTheSetting(t *testing.T) {
 // card comes through: the API's card and a capability's card carry one producer
 // stamp, and it is the role plugin's. The regression this guards: the window
 // showed the user's plugin while the API and remit.cards.create each opened the
-// built-in one, so the stamps disagreed and the plugin ran three times
-// (docs/specs/plugin-system.md, defect H).
+// built-in one, so the stamps disagreed and the plugin ran three times.
 func TestOneCardRunnerDerivesEveryDoor(t *testing.T) {
 	root := t.TempDir()
 	installCards(t, root, "acme.cards", "example.acme", "2.0.0", "ACME")

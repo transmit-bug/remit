@@ -55,7 +55,7 @@
 //
 // Only text and grades cross. Left behind: HTML markup and CSS, template
 // layout, decks and deck options, tags, note types beyond field names and
-// templates, filtered decks, media bytes (ADR 0003 has no media directory, so
+// templates, filtered decks, media bytes (the library has no media directory, so
 // file names stay in the text and are counted in Report.UnreachableMedia), and
 // Anki's scheduling state (due dates, intervals, ease, leech and lapse
 // counters). A cloze hint is dropped too, because a Remit card has two plain
@@ -65,7 +65,7 @@
 //
 // # Idempotence
 //
-// Remit IDs are normally random (ADR 0003). Imported entities instead carry an
+// Remit IDs are normally random. Imported entities instead carry an
 // ID derived from their Anki identity — the note GUID for a note, the GUID plus
 // template ordinal for a card — so a second import of the same package finds
 // them and adds nothing. The ID is therefore derived rather than minted, but it

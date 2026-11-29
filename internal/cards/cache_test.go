@@ -57,7 +57,7 @@ func (d *countingDeriver) total() int {
 // One cache, two resolvers built for the same plugin and type table: the text is
 // asked once. The regression this guards: the cache living in the resolver, so a
 // write — or an agent listener that restarts — asks every paragraph on screen
-// again (docs/specs/plugin-system.md P4).
+// again.
 func TestAResolverReusesTheAnswersInItsCache(t *testing.T) {
 	d := &countingDeriver{}
 	cache := cards.NewCache(16)

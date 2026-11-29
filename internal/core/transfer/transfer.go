@@ -1,6 +1,6 @@
 // Package transfer moves a library in and out: a .remitlib is a zip of the
 // plaintext sources, never the derived index, so the archive is readable, and
-// unpacking it produces a library that rebuilds itself (ADR 0003).
+// unpacking it produces a library that rebuilds itself.
 package transfer
 
 import (
@@ -14,7 +14,7 @@ import (
 )
 
 // SourceFiles are the parts of a library that are its own data — the assets
-// directory included, so a note's images travel in the archive (ADR 0003).
+// directory included, so a note's images travel in the archive.
 // The derived index under .remit is deliberately absent.
 var SourceFiles = []string{"remit.json", "notes", "cards", "assets", "reviews.jsonl", "types", "plugins-data"}
 

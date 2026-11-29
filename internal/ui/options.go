@@ -71,8 +71,7 @@ type Options struct {
 	// Plugins is the plugin supervisor: what starts a plugin, which runner plays
 	// each role, and what the settings page lists. cmd passes its own, over the
 	// user's plugin directory; nil is a window with the plugins this build ships
-	// and no directory. The window never constructs a plugin itself
-	// (docs/specs/plugin-system.md, P1).
+	// and no directory. The window never constructs a plugin itself.
 	Plugins *plugin.Supervisor
 	// WithoutCards opens the library with no card plugin at all: no paragraph
 	// makes a new card, and a card reads its paragraph's own words. It is what a

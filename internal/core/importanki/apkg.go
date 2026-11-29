@@ -44,7 +44,7 @@ type apkg struct {
 }
 
 // openPackage reads the zip and extracts the collection database. Media stays
-// in the archive: the library has nowhere to put it (ADR 0003).
+// in the archive: the library has nowhere to put it.
 //
 // The collection entry is chosen newest first, so an export that carries the
 // current zstd entry beside the legacy ones is read in its current form, and a

@@ -25,7 +25,7 @@ const (
 	KindCard    Kind = "card"
 	// KindBoard is the one node that names a coordinate: a connected graph of
 	// places in the library, whose nodes the host places and whose edges the host
-	// paints (ui-redesign-v2 §6.4). It names geometry, never a pixel: no colour,
+	// paints. It names geometry, never a pixel: no colour,
 	// no size of text, no style.
 	KindBoard Kind = "board"
 )

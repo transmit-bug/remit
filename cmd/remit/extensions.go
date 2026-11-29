@@ -15,7 +15,7 @@ import (
 //
 // The supervisor started them at Bind and holds one runner per name, so a plugin
 // that is both enabled and a role hears events and answers hooks through the same
-// pool, and its own store has one writer (docs/specs/plugin-system.md, P1). The
+// pool, and its own store has one writer. The
 // runners reach the library through the provider Bind gave them, resolved per
 // capability call, so one started before this library opened acts on it too.
 func startExtensions(lib *store.Library, app *appui.App, plugins *plugin.Supervisor) {

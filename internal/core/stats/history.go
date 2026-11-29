@@ -12,7 +12,7 @@ import (
 
 // Kind is what a history event records: a session on a note, or an answer on a
 // card. The timeline colours a node by kind, so the two activities stay apart
-// although one live log holds them (ADR 0003).
+// although one live log holds them.
 type Kind uint8
 
 const (

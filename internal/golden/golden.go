@@ -21,7 +21,7 @@ import (
 )
 
 // Note says what the file is and where it comes from.
-const Note = "Frozen answers of the Go implementation (ADR 0005/0007): the faces a " +
+const Note = "Frozen answers of the Go implementation: the faces a " +
 	"paragraph gives, and the schedule each answer leaves. Regenerate with " +
 	"go test ./internal/golden -update only when the answers are meant to change."
 

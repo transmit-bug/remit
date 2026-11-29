@@ -4,7 +4,7 @@ import "strings"
 
 // Cloze turns a selection into a cloze blank: the first place the selected text
 // appears becomes {{…}}, which is the shape the cloze type and the card
-// templates read as one blank (ADR 0008).
+// templates read as one blank.
 //
 // It is the editor's one rewrite for a selection, so it is pure and it is
 // idempotent where it can be: a text that already holds that exact blank is

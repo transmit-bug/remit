@@ -382,7 +382,7 @@ func recallSubPage(t *testing.T, tt *ui.Tester, loc, page string) {
 
 // The card table sorts by the column clicked: the lapses column puts the card
 // answered Again most often first, and its second click reverses the order. It
-// is the ui-composition gate TestBrowseSortsByColumn: a table built row by row
+// is the gate TestBrowseSortsByColumn: a table built row by row
 // has no order to change.
 //
 // The search narrows the table to the two cards the sort is about first: the bulk

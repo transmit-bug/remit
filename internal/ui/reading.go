@@ -15,8 +15,7 @@ import (
 )
 
 // readingView draws the reading session: the screen itself lives in its own
-// package, and this hands it the queue the app derived and the app's own writes
-// (ADR 0004).
+// package, and this hands it the queue the app derived and the app's own writes.
 func (a *App) readingView(c *ui.Context) {
 	reading.View(c, &a.reading, a.readingDeps(c))
 }

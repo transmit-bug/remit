@@ -49,7 +49,7 @@ type HostFunc func() Host
 // unchanged — a plugin reads what went wrong, not a label — and the runner
 // recognises it on its way back out of the runtime, so the app's failure is
 // logged instead of counted among the plugin's three
-// (docs/specs/plugin-system.md P1: 失败要分归属).
+// (失败要分归属).
 type HostError struct{ Err error }
 
 // Error is the host's own message, unchanged.

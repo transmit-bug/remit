@@ -62,7 +62,7 @@ type DeriveIn struct {
 }
 
 // Policy is what a scheduling plugin schedules with, and how it names itself: the
-// arithmetic stays the host's (ADR 0007), so a plugin names a retention target
+// arithmetic stays the host's, so a plugin names a retention target
 // rather than an interval.
 type Policy struct {
 	Family    string  `json:"family"`
@@ -142,7 +142,7 @@ type ImportIn struct {
 
 // ImportSuggestions is what an importer answers: notes to make, cards to make on
 // them, and what it could not use. Suggestions, not writes — the host checks
-// every one, mints the identities and writes (ADR 0007).
+// every one, mints the identities and writes.
 type ImportSuggestions struct {
 	Notes    []SuggestedNote `json:"notes"`
 	Cards    []SuggestedCard `json:"cards,omitempty"`

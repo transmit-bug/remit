@@ -13,7 +13,7 @@ import (
 // node names. It is what the host reads of a node instead of trusting the words
 // beside it, so a block whose text changed since the data was loaded still goes
 // to the right place, and nothing the page says is a coordinate the host
-// believes (ui-redesign-v2 §6.4).
+// believes.
 type Target struct {
 	Note  string
 	Block string

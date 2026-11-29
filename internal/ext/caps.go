@@ -2,7 +2,7 @@ package ext
 
 import "fmt"
 
-// The capabilities an extension may declare in its manifest (ADR 0007). A
+// The capabilities an extension may declare in its manifest. A
 // capability is what the host offers, not a permission prompt: a name the host
 // does not know is a manifest error, and a call to a host function whose
 // capability the manifest left out is a CapabilityError.

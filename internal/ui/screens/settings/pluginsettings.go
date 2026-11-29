@@ -93,7 +93,7 @@ func numberStep(value float64) float64 {
 // merged: the plugin-level state three failed calls leave — with the reason in the
 // plugin's own words and the roles a built-in plays instead — and then the
 // contributed entries three failures hid. One Re-enable beside them, because one
-// user action clears both counts (docs/specs/plugin-system.md P1: 重新启用是一个
+// user action clears both counts (重新启用是一个
 // 用户动作、两个内部计数).
 func pluginProblems(c *ui.Context, d Deps, msgs locales.Messages, tk design.Tokens, p Plugin) {
 	if len(p.Problems) > 0 {

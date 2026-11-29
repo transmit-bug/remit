@@ -3,7 +3,7 @@ package ext
 import "github.com/transmit-bug/remit/internal/core"
 
 // roleHooks is the hook a plugin must implement to play each role. A role is a
-// job with one plugin per library (ADR 0007), and the manifest's implements is
+// job with one plugin per library, and the manifest's implements is
 // where a plugin says it can do it — before any code runs.
 var roleHooks = map[string]string{
 	core.RoleCardsDerive:    hookDeriveBlock,

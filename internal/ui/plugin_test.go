@@ -247,7 +247,7 @@ func (f *fakeRole) Policy() (ext.Policy, error) {
 
 // The window builds no plugin of its own: with a supervisor that can start
 // nothing it runs without the roles, rather than with a built-in it made itself
-// (docs/specs/plugin-system.md, P1: one owner of a plugin's life). The
+// (one owner of a plugin's life). The
 // regression this guards: a second construction path in the window, which is what
 // let a library's plugin and the app's own drift apart.
 func TestTheWindowBuildsNoPluginOfItsOwn(t *testing.T) {
@@ -306,7 +306,7 @@ func askedTexts(asks map[string]int) func(ext.DeriveIn) ([]ext.DerivedCard, erro
 // it already answered: the window keeps its resolver, and the answers in it,
 // across the reload every write ends with. The regression this guards: a resolver
 // built per write, which made the cache live exactly as long as the write before
-// it (docs/specs/plugin-system.md P4).
+// it.
 func TestAWriteDoesNotAskThePluginAgain(t *testing.T) {
 	asks := map[string]int{}
 	a := withDeriver(t, askedTexts(asks))

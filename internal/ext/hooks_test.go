@@ -285,8 +285,7 @@ func (s *standIn) Close() error { return nil }
 
 // A stand-in from another package is asked the capability it answers itself, since
 // the wire's door is unexported: HooksOf is a shape over a started extension, and a
-// test still doubles the one method it is about instead of a whole runner (#270;
-// docs/specs/plugin-system.md, P2: 测试替身只假一个方法).
+// test still doubles the one method it is about instead of a whole runner (#270).
 func TestAStandInIsAskedTheCapabilityItAnswers(t *testing.T) {
 	fake := &standIn{}
 	got, err := ext.HooksOf(fake).DeriveBlock(ext.DeriveIn{Block: ext.Block{Text: "spacing :: the gaps"}})

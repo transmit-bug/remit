@@ -21,7 +21,7 @@ const (
 	BrokenSnapshot = "snapshot"
 )
 
-// Presets is a library's own rhythm (ADR 0011): what a day holds, how much new
+// Presets is a library's own rhythm: what a day holds, how much new
 // material comes in, the lapse count from which a card counts as hard, and what
 // a broken link becomes. It lives in remit.json because a pace follows the
 // material rather than the machine. Every limit counts what a day may hold;

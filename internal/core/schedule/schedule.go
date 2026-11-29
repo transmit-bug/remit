@@ -3,8 +3,7 @@
 // It is pure: no files, no clock, no goroutines. The library owns the log; this
 // package only reads it. FSRS's next state depends on nothing but the previous
 // memory state, the elapsed time and the rating, so replaying the log rebuilds
-// a card's schedule exactly, with no per-card sidecar to keep in step (ADR
-// 0003).
+// a card's schedule exactly, with no per-card sidecar to keep in step.
 //
 // The replay is memory-only on purpose. FSRS's learning steps would need a
 // per-card step counter stored somewhere, and v1 keeps one authority for
@@ -154,7 +153,7 @@ func (k Kind) Terminal() bool { return k == Archived || k == Dismissed }
 // read), a change to the reading queue, or a void naming the review it
 // cancels. A void carries no entry, rating or time of its own.
 //
-// Cards and reading entries share the log on purpose (ADR 0003): one append-only
+// Cards and reading entries share the log on purpose: one append-only
 // history, one replay, one place to count what was remembered from.
 type Event struct {
 	Seq    int64
@@ -231,7 +230,7 @@ func DefaultParams() Params {
 // DefaultReadingParams is what a reading entry is scheduled with: the same FSRS
 // mathematics and the published defaults, independent of the library's card
 // schedule. Reading cadence is the host's, so the scheduling plugin that shapes
-// cards (ADR 0007) has no say over when a note comes back.
+// cards has no say over when a note comes back.
 func DefaultReadingParams() Params { return DefaultParams() }
 
 // IsZero reports whether nothing was configured, so the defaults apply.

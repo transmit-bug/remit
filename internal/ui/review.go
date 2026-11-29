@@ -15,7 +15,7 @@ import (
 )
 
 // reviewView draws review mode: the screen itself lives in its own package, and
-// this only hands it the library and the app's own actions (ADR 0004).
+// this only hands it the library and the app's own actions.
 func (a *App) reviewView(c *ui.Context, tk design.Tokens) {
 	review.View(c, &a.review, a.reviewDeps(c))
 }
