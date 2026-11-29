@@ -33,7 +33,8 @@ the code wins and this file follows.
 | `GLOSSARY.md` | the domain vocabulary — name things with its terms |
 | `docs/adr/` | decisions already taken, one per file; read the one covering the area before reshaping it |
 | `docs/specs/three-in-one.md` | the 3-in-1 product definition: 1.0 scope and post-1.0 parity direction |
-| `docs/specs/` | designs in progress for an area that is being rewritten; plugin contracts live under `docs/specs/plugins/` |
+| `docs/specs/` | the current designs: UI, reading, agent API, block tools, tests; plugin contracts live under `docs/specs/plugins/` |
+| `docs/engineering/conventions.md` | how code is written, gated and merged |
 
 ## Architecture
 
@@ -42,8 +43,9 @@ the code wins and this file follows.
   rebuilt at any time. Durability, no lock-in, replayable history.
 - **Identity is minted once**, never derived from titles or paths; block IDs
   live inline in the note text so references survive editing and reordering.
-- **Dependencies point one way:** `cmd/remit` → `internal/ui` → `internal/core`.
-  `internal/core` stays UI-free, so it can be tested as pure inputs/outputs.
+- **Dependencies point one way:** `cmd/remit` → `internal/ui` → `internal/plugin`
+  and `internal/pages` → `internal/ext` → `internal/core`. `internal/core` stays
+  UI-free, so it can be tested as pure inputs/outputs.
 - **UI is immediate-mode over snapshot state.** State lives in app structs;
   a `View` reads it and returns. Handlers mutate state, write to the store on
   the UI thread, then retake the snapshot — no frame touches the store.
@@ -56,14 +58,15 @@ the code wins and this file follows.
   `Options` structs and callback interfaces, so the whole UI runs headless.
 - **The agent API is loopback-only** and token-gated for writes; it exposes no
   deletes.
-- **Plugins run under the app's limits, not its trust.** Two substrates, one
-  contract: `exec` (a local process speaking newline-delimited JSON on its
-  pipes) and `js` (JavaScript in this process, 1 s and 64 MiB per call, a pool
-  of two runtimes, no dynamic code). A plugin reaches the host only through the
-  capabilities its manifest declares; the host draws every pixel a plugin
-  contributes. Built-in plugins load through the same loader with no
-  privileged door. The in-process substrate is **not** process isolation — an
-  engine memory-safety bug is the app's (ADR 0006).
+- **Plugins run under the app's limits, not its trust.** One supervisor owns
+  each plugin's life — discovery, the enable list, roles, one runner per plugin,
+  failure and fallback. Two substrates, one contract: `exec` (a local process
+  speaking newline-delimited JSON on its pipes) and `js` (JavaScript in this
+  process, 1 s and 64 MiB per call, a pool of two runtimes, no dynamic code). A
+  plugin reaches the host only through the capabilities its manifest declares;
+  the host draws every pixel a plugin contributes. Built-in plugins load through
+  the same loader with no privileged door. The in-process substrate is **not**
+  process isolation — an engine memory-safety bug is the app's (ADR 0012).
 
 ## Key directories
 

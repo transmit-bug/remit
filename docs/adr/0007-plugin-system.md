@@ -1,6 +1,6 @@
 # ADR 0007 — Plugin system: host API, capabilities and the "built-in is a plugin" boundary
 
-- **Status:** accepted — amended by ADR 0008 (the `cards.render` hook is withdrawn, the derive contract is typed and the host renders), by the v1 host API (#139/#140: the hook ids and shapes below were renamed and reshaped; the vocabulary is `internal/ext/manifest.go` and the shapes are `docs/specs/plugins/system.md` §5) and by #146 (UI is declared in `contributes`, drawn by the host)
+- **Status:** superseded by [ADR 0012](0012-plugin-system.md) — the plugin system's current shape (supervisor, typed hooks, context table, answer cache, page runtime); ADR 0008 still governs card types and templates
 - **Date:** 2026-11-07
 - **Amends:** #9 (extension form), #11 (v1 scope), ADR 0002 (who derives a card)
 - **Related:** #68, #69, #71, #72–#75, #77, ADR 0006

@@ -1,6 +1,6 @@
 # ADR 0006 — Extension substrate: an in-process JS sandbox beside the process protocol
 
-- **Status:** accepted
+- **Status:** superseded by [ADR 0012](0012-plugin-system.md) — the substrate facts and limits are carried there; this file remains the #67 measurement record
 - **Date:** 2026-11-07
 - **Supersedes:** the two rulings in #9 that read *"no in-process plugins (Go
   plugin ABI is brittle)"* and *"no sandbox in v1 (a local process is trusted
@@ -20,7 +20,7 @@ script host: the language ABI is the host API, and an engine that limits time,
 memory and reachable globals supplies the sandbox cheaply.
 
 #67 measured `moejs` (`github.com/MoeForge/moejs`), a pure-Go JavaScript engine,
-at v0.1.0-alpha.11:
+at the version `go.mod` pins:
 
 - `CGO_ENABLED=0` cross-compiles for darwin/arm64, linux/amd64 and
   windows/amd64 (7.3 / 7.6 / 7.9 MB binaries; +6.2 MB over a hello world).
@@ -69,7 +69,7 @@ inside the engine itself, which would take the process down. #9's isolation
 bought that protection by paying a process, a wire protocol and a per-platform
 binary. We trade that for one-file distribution.
 
-`moejs` is an alpha (0.1.0-alpha.11). The version is pinned; upgrading it is a
+`moejs` is an alpha. The version is pinned in `go.mod`; upgrading it is a
 change that re-runs #67's probes rather than a routine bump.
 
 ## Consequences

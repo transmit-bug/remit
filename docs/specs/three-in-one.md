@@ -28,9 +28,8 @@ Remit 不做三个并列模块。三者在数据上共享 **Block**，在时间�
 - **Capture** = 把外部文章变成普通 Note / Block / Asset 的入口。
 
 > 注：Reading Item 是候选抽象（见地图「统一知识单元」），不是已定术语；阅读单位仍是
-> Note，不是 Block / Range。**统一 Today 已落地**（混合队列 + 时间预算），口径见
-> [`docs/specs/ui-redesign-v2.md`](ui-redesign-v2.md) §1.2/§5.1，实现是 B1 的 `queue.Today` 与
-> W2 的 S04；
+> Note，不是 Block / Range。**统一 Today 已落地**（混合队列 + 时间预算），见
+> [`GLOSSARY.md`](../../GLOSSARY.md) 的 Today 与 `internal/core/queue/today.go`；
 > priority 只做队列排序、不落字段（§1.3），选区摘录仍推迟（§1.4）。
 
 ## 3. 产品原则
@@ -55,9 +54,9 @@ Remit 不做三个并列模块。三者在数据上共享 **Block**，在时间�
 
 | 层 | 1.0 范围（当前实现 + 收尾） |
 |---|---|
-| 笔记 | Markdown 文档、内联块 ID、双链/反链、标签、Asset、搜索、笔记模板、Markdown/Anki 导入导出 |
+| 笔记 | Markdown 文档、内联块 ID、双链/反链、标签、Asset、搜索、笔记模板、Markdown 导入导出、Anki 导入 |
 | 卡片 | Card Type / Field / Template、basic / bidirectional / cloze、FSRS、Review Queue、Review Scope、Anki 导入 |
-| 阅读 | Reading Queue、块级阅读位置、整块摘录、三档消化、跳过/移出、统计/托盘/提醒、只读 agent API |
+| 阅读 | Reading Queue、块级阅读位置、整块摘录、三档消化、跳过/移出/归档/不再出现/推后、统计/托盘/提醒、agent API（可加入队列，不写位置） |
 | 插件 | 制卡、调度、UI 贡献、importer；内置插件与第三方走同一加载器 |
 | 平台 | 单窗口、本地库、`.remitlib` 归档、loopback agent API（写入需 token，不暴露删除） |
 
@@ -75,16 +74,16 @@ SuperMemo 的完整增量阅读；选区级摘录、就地 cloze、priority/over
 |---|---|
 | 笔记 | Obsidian vault 导入/导出、frontmatter/alias/heading/path link、表格块、graph 视图、完整 Markdown 保真 |
 | 卡片 | Anki 迁移保真、复杂 cloze 扁平化、制卡 ergonomics、媒体、card browser |
-| 阅读 | 选区摘录、就地 cloze、read point、priority/overload、终态语义、摘录自动入队、统一 Today |
+| 阅读 | 选区摘录、就地 cloze、read point、priority/overload、摘录自动入队 |
 | 捕获 | HTML/SingleFile/EPUB/web 捕获、确定性转换 + AI 修复、来源元数据 |
 | 平台 | 同步、移动端、多窗口按独立地图设计；保持本地优先、可选、无账号锁定 |
 
 明确用 **adapt / replace / reject** 处理的候选：
 
-- Anki deck → Review Scope / 保存范围，不引入 deck 容器实体。
+- Anki deck → Review Scope（会话内选择，不落库），不引入 deck 容器实体。
 - Anki add-on / Obsidian 插件二进制 → Remit 插件能力，不做宿主兼容层。
 - SuperMemo A-Factor / 第二套调度器 → FSRS 算间隔，priority 只做排序/限额。
-- SuperMemo 的破坏性 Done → Archived / Finished，不默认删除源 Note。
+- SuperMemo 的破坏性 Done → Archived / Dismissed，不默认删除源 Note。
 - 云同步/账号锁定/遥测 → 不做；本地优先的可选同步另开图。
 
 ## 6. 当前关键缺口
@@ -92,15 +91,14 @@ SuperMemo 的完整增量阅读；选区级摘录、就地 cloze、priority/over
 - **笔记**：[表格块模型](https://github.com/transmit-bug/remit/issues/218)；代码块里的
   `::` / `{{...}}` 不应被当成卡片语法；
   链接按标题还是路径解析；frontmatter/alias/heading/path link；Obsidian vault 导入/导出。
-- **卡片**：复杂 cloze（同号分组、hint、嵌套）保真；Anki zstd/schema-18；
-  notetype 分组；卡片创建从“手写标记”走向“选中→制卡”。
-- **阅读**：选区级摘录、就地 cloze、显式 read point、priority/overload、终态语义、
+- **卡片**：复杂 cloze（同号分组、hint、嵌套）保真；notetype 分组；卡片创建从“手写标记”走向“选中→制卡”。
+- **阅读**：选区级摘录、就地 cloze、显式 read point、priority/overload、
   摘录自动入队；阅读队列目前也不吃 Review Scope。
 - **捕获**：确定性 HTML/SingleFile MVP；URL/EPUB/AI 后置；PDF 不在 MVP。
 - **队列**：卡片与阅读合成一个今日（混合队列 + 时间预算）**已落地**：B1 的 `queue.Entries`
   （返回 `queue.Today`，`internal/core/queue/today.go`）供 W2 的 S04，读 / 摘 / 忆按预算排序，
-  超出预算的行带徽章；口径仍是 [`docs/specs/ui-redesign-v2.md`](ui-redesign-v2.md)
-  §1.2/§5.1。本节其余缺口未变。
+  超出预算的行带徽章；口径见 [`GLOSSARY.md`](../../GLOSSARY.md) 的 Today 与 `queue.Today`。
+  本节其余缺口未变。
 
 ## 7. 明确不做
 
@@ -124,8 +122,8 @@ SuperMemo 的完整增量阅读；选区级摘录、就地 cloze、priority/over
 
 - `GLOSSARY.md`：Note / Block / Card / Card Type / Field / Template / Reading Queue /
   Reading Position / Excerpt / Review Scope。
-- `docs/adr/0002-content-model.md`、`0003-storage-layout.md`、`0007-plugin-system.md`、
+- `docs/adr/0002-content-model.md`、`0003-storage-layout.md`、`0012-plugin-system.md`、
   `0008-card-types-templates.md`。
-- `docs/specs/incremental-reading.md`、`docs/specs/plugins/`、`docs/specs/ui-redesign.md`。
+- `docs/specs/incremental-reading.md`、`docs/specs/plugins/`、`docs/specs/ui.md`。
 - 研究分支：`research/supermemo-incremental-reading`、`research/obsidian-anki-core`、
   `research/article-capture`（不合并；结论已进地图 Decisions）。

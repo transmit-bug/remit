@@ -20,8 +20,8 @@
 
 | 路由 | 参数 | 响应 |
 |---|---|---|
-| `GET /v1/schema` | — | `{"api": "v1", "format": "remit/2", "routes": ["GET /v1/library", …]}` |
-| `GET /v1/library` | — | 既有：`{format, notes, cards, due, reading}` |
+| `GET /v1/schema` | — | `{"api": "v1", "format": "remit/3", "routes": ["GET /v1/library", …]}` |
+| `GET /v1/library` | — | 既有：`{format, notes, cards, due, reading, today, archived, unexcerpted}` |
 | `GET /v1/notes` | — | 既有：笔记数组 |
 | `GET /v1/notes/{id}` | — | 既有：一篇笔记及其块 |
 | `GET /v1/notes/{id}/backlinks` | — | `[{note, title, block, paragraph, text}]`，按所在笔记排；未知笔记 `404` |
@@ -47,7 +47,7 @@
 - `kind`：`note` 或 `card`。
 - `title`：笔记用自身标题；卡片没有标题，用其块所在笔记的标题。
 - `note`：命中所在的笔记 ID（笔记结果等于 `id`）。
-- `block`：命中的块 ID；`snippet` 是该块（卡片改过字段时是字段值）里对上的文本。
+- `block`：命中的块 ID；`snippet` 是整块文本（卡片改过字段时是字段值），不是命中子串。
 
 搜索只读两样东西：块文本和用户手改的字段值——卡片渲染出的正面/背面不建索引。
 
@@ -100,7 +100,7 @@ data: {"kind":"note.saved","id":"note_…"}
 客户端先读 `GET /v1/schema`：
 
 - `api`：HTTP 面的形状，今天只有 `v1`；不认识的版本应当停下，不要猜。
-- `format`：数据格式版本（`store.FormatVersion`，今天 `remit/2`）。
+- `format`：数据格式版本（`store.FormatVersion`，今天 `remit/3`）。
 - `routes`：`"METHOD /path"` 的完整清单，含写路由——`POST`/`PATCH` 开头的需要 token。
   新路由只增不改，客户端按 `routes` 里有没某一行决定要不要用。
 

@@ -24,8 +24,8 @@ Remit is a local-first, open-source **3-in-1 knowledge-memory workbench**:
   same plaintext library and the same append-only review log; the index is
   derived and rebuildable.
 - **Local-first, open, agent-friendly.** No account, no server, no telemetry.
-  A loopback agent API reads the library and writes cards with a token; it
-  exposes no deletes.
+  A loopback agent API reads the library and writes notes, cards and reviews
+  with a token; it exposes no deletes.
 
 The full 3-in-1 product definition, including what 1.0 ships and what full
 parity with Obsidian, Anki and SuperMemo means after 1.0, is in
@@ -52,14 +52,17 @@ it and may be deleted at any time.
 
 ```
 <library>/
-  remit.json              format version, FSRS weights, desired retention
+  remit.json              format version, FSRS, extensions, roles, presets
   notes/<slug>-<id>.md    notes; a referencable block ends with ^block_<hex>
   cards/<id>.json         card definitions: block reference, overrides, status
+  types/<id>.json         card types: fields and templates
+  assets/<sha256>.<ext>   images referenced by notes
+  plugins-data/<id>.json  a plugin's own store
   reviews.jsonl           append-only review log — the only scheduling source
   .remit/index.sqlite     derived index, rebuilt from the files above
 ```
 
-`notes/`, `cards/`, `reviews.jsonl` and `remit.json` are the truth. Deleting
+`remit.json`, `notes/`, `cards/`, `types/`, `assets/`, `plugins-data/` and `reviews.jsonl` are the truth. Deleting
 `.remit/` loses nothing: the app replays the log and reindexes the text.
 
 ## Moving a library

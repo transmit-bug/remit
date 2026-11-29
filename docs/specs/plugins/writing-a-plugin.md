@@ -103,8 +103,8 @@ ext: <dir>: capability "net:fetch": no such capability
 The vocabulary is closed and checked as a whole: every wrong hook in
 `implements` and every unknown capability is listed in one refusal, so an author
 sees the whole picture at once. `describe`, `deriveBlock`, `policy`, `identity`,
-`summary` and `on_event` are the hook ids a manifest may name; anything else is
-refused before a line of JavaScript runs.
+`summary`, `on_event` and `importFile` are the hook ids a manifest may name;
+anything else is refused before a line of JavaScript runs.
 
 ## 3. Capabilities
 
@@ -154,9 +154,10 @@ remit.store.set(value)
 
 ## 4. Hooks
 
-A hook is a function exported from the plugin's top level. The host asks for
-one by name and hands it JSON; the hook answers JSON. A hook the plugin does not
-export is `ext.ErrNoHook`.
+A hook is a function exported from the plugin's top level, with the name the
+host fixes. Host code holds a typed capability (`Deriver`, `Scheduler`, …) and
+hands the hook Go shapes; the JSON conversion and the hook id stay inside
+`internal/ext`. A hook the plugin does not export is `ext.ErrNoHook`.
 
 | Hook | Contract | Who asks it |
 |---|---|---|
@@ -286,8 +287,8 @@ with a reason, and the plugin's other entries stand.
 The rules, in one place:
 
 - A command `id` is globally unique and the `remit.` prefix is the host's. Two
-  plugins claiming one id, or one keybinding, is reported and the later plugin
-  loses that entry.
+  plugins claiming one id: the later command is hidden. A keybinding conflict
+  only unbinds the later binding; its command stays available.
 - `title` and `category` are `%key%` of the plugin's own catalog, never a
   literal. A missing key shows the key, so a gap is visible rather than blank.
 - `icon` is a name in the host's icon set; an unknown name drops the entry.
@@ -300,7 +301,7 @@ The rules, in one place:
   it is shown under reads `area` (`today` / `write` / `read` / `recall` / `stats` /
   `settings` / `plugin`) and `sub` (a sub-page's stable id) as well as `mode`.
   `status.item` is reserved: a manifest declaring it validates, and nothing draws
-  it. A known slot the host has no receiver for yet is accepted and not shown.
+  it. Every other slot in that list has a receiver (`internal/ui/receivers_test.go`).
 - `pages` adds a page in the host's plugin group (`"nav": "plugins"`) or one a
   command opens (`"hidden"`).
 - `settings` are edited by the host's form and written to `store:own` under
@@ -328,7 +329,7 @@ A js plugin keeps a **pool of two runtimes**, and a role's plugin is warmed when
 the library opens — so a syntax error surfaces while enabling, not mid-review.
 Module-level state a call leaves behind is still there for the next call on the
 same runtime, bounded by the pool's size and cleared only by a fresh `Open`
-(ADR 0006). Calls are synchronous and bounded: the caller waits at most the
+(ADR 0012). Calls are synchronous and bounded: the caller waits at most the
 budget. A derived answer is cached by block text, failure included, so a
 paragraph is asked once however many of its cards are on screen.
 
@@ -383,9 +384,9 @@ plugin does not carry, and a mismatch are all problems, each naming the file.
 }
 ```
 
-The fixture host answers reads from that file and **refuses writes**: a case
-compares an answer, not a library change, so a case that writes cannot be
-replayed. Every field is optional; without `host.json` the host holds no notes,
+The fixture host answers library reads from that file and refuses library
+writes; a plugin's `store:own` write succeeds in memory but is not persisted,
+so a case compares an answer and cannot be replayed. Every field is optional; without `host.json` the host holds no notes,
 no plugin data, and the fixed clock `2026-11-08T09:00:00Z`. `remit.echo` and
 `remit.now` are the host's live functions, so a fixture whose hook reads the
 wall clock is not reproducible — take the time from the input instead.
@@ -419,14 +420,10 @@ runner, err := ext.OpenJS("path/to/plugin", nil, ext.JSLimits{})
 if err != nil { t.Fatal(err) }
 defer runner.Close()
 
-var cards []struct {
-	TypeID  string            `json:"typeId"`
-	Ordinal int               `json:"ordinal"`
-	Fields  map[string]string `json:"fields"`
-}
-block := map[string]any{"text": "q :: a"}
-types := []any{map[string]any{"id": "remit.basic", "fields": []string{"Front", "Back"}, "version": 1}}
-err = runner.Call("deriveBlock", []any{block, types}, &cards)
+cards, err := ext.HooksOf(runner).DeriveBlock(ext.DeriveIn{
+	Block: ext.Block{Text: "q :: a"},
+	Types: []ext.CardType{{ID: "remit.basic", Fields: []string{"Front", "Back"}, Version: 1}},
+})
 ```
 
 `ext.JSLimits{Timeout: 5 * time.Second}` widens the budget for a test; the app

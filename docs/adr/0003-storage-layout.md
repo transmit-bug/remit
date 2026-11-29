@@ -98,7 +98,7 @@ text":
 
 - `assets/<sha256>.<ext>` holds the images a note carries, named by their own
   content and referenced from the note by relative path
-  (`![](assets/<sha>.png)`), so dropping the same picture twice stores one file
+  (an `assets/<sha>.png` image), so dropping the same picture twice stores one file
   and a copied library still resolves its images (#151, #152). Assets are
   truth, not cache: they are never rebuilt, and they travel with the note.
 
@@ -116,18 +116,17 @@ Three event kinds join the log, and the rule of one authority stands unchanged:
 - `remit.json` moves to `remit/3` and gains `presets` — the library's own
   rhythm (budget, daily limits, hard threshold, broken-link policy) travels
   with the library; the app's preferences stay in `settings.json` (#207, #226,
-  `docs/specs/ui-redesign-v2.md` §5.3).
+  ADR 0011).
 - The index's `schemaVersion` moves `10 → 11` for the derived columns those
   events and presets need; `.remit/` is still disposable.
 - One log is still the only scheduling truth: terminal states are events,
   replayed like a rating, and a restore is the opposite event, not a rewrite.
-  `void` still cancels a rating alone (#213, `docs/specs/ui-redesign-v2.md`
-  §5.2/§5.3).
+  `void` still cancels a rating alone (#213, ADR 0011).
 
 ## Amended 2026-11-10 (B5, the lists' query surface)
 
 The index moves `11 → 12` for three derived additions
-(`docs/specs/ui-redesign-v2.md` §5.6). `.remit/` is still disposable; a library
+(`internal/core/store/index.go`). `.remit/` is still disposable; a library
 written by an older build rebuilds once at its next open, which is what a
 schema marker is for.
 

@@ -6,19 +6,22 @@ the issue tracker; this file says how code is written, gated and merged.
 ## Layout and dependencies
 
 - `cmd/remit` — process entry. `internal/ui` — views. `internal/core` — domain
-  logic. See [ADR 0001](adr/0001-module-layout.md).
-- Dependencies point one way: `cmd` → `ui` → `core`. `internal/core` never
-  imports `mygo/ui`; if it needs to, the code belongs in `internal/ui`.
+  logic. See [ADR 0001](../adr/0001-module-layout.md).
+- Dependencies point one way: `cmd` → `ui` → `plugin` and `pages` → `ext` →
+  `core`. `internal/core` never imports `mygo/ui`; if it needs to, the code
+  belongs in `internal/ui`.
 - Split a package when a boundary is needed. Do not create packages in
   anticipation of one. The design language and the kit are such a boundary
-  (`internal/ui/design`, `internal/ui/kit`); screen packages are split only when
-  a screen is rewritten, and then in one shape (ADR 0004), under
-  `internal/ui/screens/` (ADR 0009).
+  (`internal/ui/design`, `internal/ui/kit`); a screen package is split when a
+  page is rewritten and the boundary pays, in the `State` / `Deps` / `View`
+  shape under `internal/ui/screens/` (ADR 0013).
 - A screen package is `State` / `Deps` / `View`: the session's state, one
   function per thing the user can do, and the frame. It imports `design`, `kit`
-  and `internal/core`'s model — never the store, never `internal/ui`, never a
-  sibling screen. The app assembles it and owns every write
-  (`internal/ui/screens/review` is the first).
+  and `internal/core`'s model; it never writes the store, never imports
+  `internal/ui`, and never imports a sibling screen. The app assembles it and
+  owns every write. A screen that needs a read the host does not hand it may
+  read the store (today `screens/recall/presets.go` does); record the exception
+  rather than adding a second write path.
 
 ## Tests
 
@@ -37,24 +40,24 @@ the issue tracker; this file says how code is written, gated and merged.
 ## CI gates
 
 `.github/workflows/ci.yml` runs on a pull request that touches code and on
-every push to `master`. A docs-only change (`docs/`, `**.md`, `.agents/`) runs
-nothing, and a superseded run on the same branch is cancelled rather than paid
-for.
+every push to `master`. A docs-only pull request (`docs/**`, `**.md`,
+`.agents/**`) runs nothing; a docs-only push to `master` still runs the suite.
+A superseded run on the same branch is cancelled rather than paid for.
 
 A PR is mergeable only when every job it triggers is green:
 
-1. `go vet ./...` and `CGO_ENABLED=0 go test ./...` on Linux — the shipped build
-   is cgo-free, so this is the suite that matters.
-2. Catalog check: `go tool mygo i18n check .`, `go tool mygo generate` leaving
-   `locales/` unchanged, and `go tool mygo vet .`.
-3. Cross-compiled binaries for `darwin/arm64`, `linux/amd64`, `windows/amd64` —
-   platform breakage must surface before merge, not at release. Artifacts are
-   uploaded from `master` only.
-4. `privacy`: no outbound URL outside the allowlist.
+1. `test` on Linux: `go vet ./...`, `CGO_ENABLED=0 go test ./...`, the catalog
+   check (`go tool mygo i18n check .`, `go tool mygo generate` leaving
+   `locales/` unchanged), `remit ext test` for `examples/plugins/*`, and
+   `go tool mygo vet .`.
+2. `privacy`: no outbound URL outside the allowlist.
+3. `build`: cross-compiled binaries for `darwin/arm64`, `linux/amd64`,
+   `windows/amd64` — platform breakage must surface before merge, not at
+   release.
 
-`master` additionally runs the default (cgo) suite, the 100k-card performance
-budget, and uploads the cross-built binaries. Tags belong to `release.yml`, so
-no gate waits for a tag.
+`master` additionally runs the default (cgo) suite (`test-default`), the
+100k-card performance budget (`perf`), and uploads the cross-built binaries.
+Tags belong to `release.yml`, so no gate waits for a tag.
 
 ## Branch and PR flow
 
@@ -83,7 +86,7 @@ no gate waits for a tag.
 A behaviour has one implementation, in one language. When a plugin replaces a
 built-in path, the built-in path is deleted once golden fixtures pass against
 the plugin — not kept "just in case". Two implementations drift, and the older
-one wins by accident (ADR 0007).
+one wins by accident (ADR 0012).
 
 ## MyGo discipline
 

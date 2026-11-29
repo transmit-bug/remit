@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-11-10
-- **Related:** #213, #216, #207, #226, `docs/specs/ui-redesign-v2.md` §1.9/§1.12/§5.2/§5.3, `docs/specs/incremental-reading.md` §3, ADR 0002, ADR 0003
+- **Related:** #213, #216, #207, #226, `docs/specs/incremental-reading.md` §3, ADR 0002, ADR 0003
 - **Amends:** ADR 0003（事件种类、配置版本、索引版本）；笔记与卡片明文不变
 
 ## 背景
@@ -84,7 +84,7 @@ void 掉最新一条存活的评分事件并重放该笔记的 due 与 position�
 `internal/core/store/index.go` 的 `schemaVersion` 从 `10` 升到 `11`：`reading` 表加
 `archived` / `dismissed` / `until`，`card_state` 加 `lapses`；`store.Reading` 加 `Archived`、
 `Dismissed` 字段（§5.2、§5.5）。索引仍是派生：删掉重建后，终态、到期、位置与难卡判定从日志与
-明文重算，答案一致（`docs/specs/ui-redesign-v2.md` §0.2）。
+明文重算，答案一致（`docs/specs/incremental-reading.md` §4）。
 
 ### 笔记与卡片明文不变
 

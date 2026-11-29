@@ -61,8 +61,9 @@ gone.
 ### Derive answers types
 
 `deriveBlock(block, types)` answers `[{typeId, ordinal, fields}]`; the host
-checks the type exists and the field names are in it, clamps, stamps
-`producer {id, version}`, and writes. A paragraph may also speak a type
+checks the type exists, logs the extra field names a plugin self-reports in
+`unknown`, stamps `producer {id, version}`, and writes. Field values are not
+clamped. A paragraph may also speak a type
 directly: a block that opens with `::: type <typeId>` and carries
 `Field: value` lines is derived by the built-in plugin into that type — form
 entry stays out of the product; the note is the form.

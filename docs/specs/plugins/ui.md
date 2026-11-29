@@ -26,7 +26,7 @@
 | **逐贡献失败隔离** | 计数按 `(plugin, contribution id)`；坏一条只隐藏那一条，不连带停用插件或钩子 |
 | **未知只降级，不崩** | 未知节点/叶就地占位；未知槽位是校验错误（宿主不知道放哪） |
 
-`docs/specs/ui-composition.md` 的组件优先规则仍然有效：插件不能自带 DOM、CSS、画布、
+[`docs/specs/ui.md`](../ui.md) §6 的组件优先规则仍然有效：插件不能自带 DOM、CSS、画布、
 图标包或主题；也因此键盘、焦点、读屏角色与 720×520 退化由宿主一次做对。
 
 ## 2. Manifest
@@ -85,7 +85,7 @@
 - 命令 `id` 全局唯一，`remit.` 前缀保留给宿主。
 - `title` / `category` 是 `%message.key%` 而非字面量；缺 key 时显示 key 本身。
 - `icon` 只能取宿主图标集的名字；未知名字 = 该条校验失败并被隐藏。
-- `keybinding` 可选；冲突由宿主拒绝，并在校验结果里指出双方。
+- `keybinding` 可选；冲突只解绑后者的快捷键，命令仍在，校验结果里指出双方。
 - `action` 两种：宿主动作白名单（`remit.command.openSettings` 这类，宿主代码）或
   `command:<id>` 回调。插件不能注册新的宿主动作。
 - `nav` 目前只有 `"plugins"`（进入插件页面分组）与 `"hidden"`；具体排序与分组归 #129，
@@ -93,8 +93,8 @@
 - `importers` 声明该插件能导入的数据格式（#153）：`format` 是稳定标识（跨版本不变，
   与命令 id 同样的命名纪律，`remit.` 前缀保留给宿主）；`extensions` 是文件扩展名
   （无点、小写），宿主的文件对话框与拖拽按它认文件；`label` 走 `%key%`，是导入入口
-  里这一格的名字。声明 `importers` 的插件必须同时 `implements` `importFile` 钩子；
-  反之 implements 了钩子却不声明的，宿主照常加载但导入入口不出现。
+  里这一格的名字。声明 `importers` 目前不强制同时 `implements` `importFile`：两者不一致的插件照常加载，
+  直到真正导入时才失败。反之 implements 了钩子却不声明的，导入入口不出现。
 
 ## 3. 上下文与 `when`
 
@@ -131,7 +131,7 @@
 每项是 `{command, group, order, when}`。`group` 取宿主组（`primary` / `secondary`）或
 `plugin`；同组按 `order` 升序。位置、分隔线与溢出行为由 #129 定，契约只保证槽位存在。
 
-每个槽位的接收方（`ui-redesign-v2.md` §6.3 是同一张表的界面口径）；接收方测试在
+每个槽位的接收方（本稿的槽位表是界面口径）；接收方测试在
 `internal/ui/receivers_test.go`（`stats.block` 的那条在 `internal/ui/stats_test.go`）：
 
 | 槽位 | 宿主落点 | 接收方 |
@@ -187,7 +187,7 @@
 | `card` | `title?`, `children` | 浮起的一组内容 |
 | `board` | `title?`, `width`, `height`, `nodes`, `edges` | 连接图；唯一能命名坐标的节点（见下） |
 
-**`board`：一张只读的连接图**（`internal/ext/contrib`、`kit.Board`，`ui-redesign-v2` §6.4）
+**`board`：一张只读的连接图**（`internal/ext/contrib`、`kit.Board`）
 
 ```json
 { "kind": "board", "title": "%section.board%", "width": 1120, "height": 700,

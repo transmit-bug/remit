@@ -19,7 +19,7 @@
 | **一份调度史** | ADR 0003：`reviews.jsonl` 是唯一调度来源 | 阅读事件与卡片事件追加进同一个日志，带条目种类；重放推导到期与位置，索引只缓存结果 |
 | **节奏复用 FSRS** | ADR 0003 的重放原则 | 笔记条目走既有 `Step` / `Replay` / `Applier`，配宿主自己的参数默认值；调度插件 v1 仍只作用于卡片 |
 | **摘录是子笔记** | ADR 0008：制卡只有一条路 | 选区成为子笔记的首块，块内携带指回原块的 Reference 链接；制卡走既有类型与模板 |
-| **双态不分裂** | ADR 0004/0009：屏是一个包 | 复习态顶部「复习 \| 阅读」分段；阅读会话是 `internal/ui/screens/reading`，写回经 `Deps` 到 App |
+| **双态不分裂** | ADR 0013：页面与屏包 | 阅读与复习各自成区，会话全屏接管；阅读会话是 `internal/ui/screens/reading`，写回经 `Deps` 到 App |
 
 ## 2. 词
 
@@ -32,7 +32,7 @@
 
 ## 3. 数据：一条调度史
 
-阅读事件是 `reviews.jsonl` 的兼容追加（`remit/2` 不变），与卡片事件同形：
+阅读事件是 `reviews.jsonl` 的兼容追加（库格式 `remit/3`），与卡片事件同形：
 
 ```jsonl
 {"seq":41,"note":"note_…","kind":"queued","at":"2026-11-08T09:12:00Z"}
@@ -47,7 +47,7 @@
 - 日志只手写可改：坏行让打开失败，末行缺换行视为写了一半，与卡片事件同一套规则。
 
 > **2026-11-10 扩展（#213/#216）**：终态与推后按
-> [`docs/specs/ui-redesign-v2.md`](ui-redesign-v2.md) §5.2 追加三种事件：`archived`（归档）、
+> [ADR 0011](../adr/0011-library-format-v3.md) 追加三种事件：`archived`（归档）、
 > `dismissed`（不再出现）、`postponed`（推后，带 `until`）。它们与 `queued` / `dropped` 同形——
 > 带 `note`、不带 `card` / `rating`；`until` 只出现在 `postponed` 上、RFC 3339。撤销仍只撤一条评分
 > 事件，终态的恢复是写反向事件（`queued`）。
@@ -80,7 +80,7 @@ ReadingCount(lib, now) (int, error)                    // 托盘与复习入口�
 - 只有到期的条目在队列里；没到的留在库的队列里、不在今天。
 - 把读过的笔记再放回队列，节奏不变：到期日已过就立刻回来，没到就等它到。加入队列是「记得
   回来读」，不是重排节奏。
-- `Options.Limit` 截断，与卡片队列同一个含义。
+- `Options.Limit` 截断，`Options.ReadingNewPerDay` 限制当天首次读的新笔记数；后者由库的 `presets.reading.newPerDay` 经 `queue.Limits` 传入。
 - 顺序：`Due` 升序，同刻按笔记 ID，所以两次调用给出同一个顺序（缝 2）。
 
 ## 6. 摘录
@@ -107,13 +107,13 @@ basic / cloze 卡面逐字冻结（缝 5）。
 
 ## 7. 阅读会话屏
 
-`internal/ui/screens/reading`，ADR 0004/0009 的 `State` / `Deps` / `View`：
+`internal/ui/screens/reading`，ADR 0013 的 `State` / `Deps` / `View`：
 
 | 部分 | 内容 |
 |---|---|
-| `State` | 会话的队列顺序、当前笔记的阅读位置（块 ID）、本会话已读完的笔记（含跳过的，见下）、摘录是否同时制卡 |
-| `Deps` | `Note`（块与上次位置）、`Read`（难度 + 位置）、`Skip`、`Drop`、`Excerpt`、`Source`/`Open`（回到原文）、`EditNote`、`Review`、`Home` |
-| `View` | 状态行（第几篇 / 第几段 / 键位）、笔记卡（标题 + 逐段正文，当前段落高亮并带走位焦点）、三档难度、动作行、原文入口 |
+| `State` | 会话的队列顺序、当前笔记的阅读位置（块 ID）、本会话已过（读完或跳过）的笔记、摘录是否同时制卡 |
+| `Deps` | `Note`（块与上次位置）、`Read`（难度 + 位置）、`Skip`、`Drop`、`Archive`、`Dismiss`、`Postpone`、`QueueNote`（恢复终态或推后）、`Excerpt`、`Source`/`Open`（回到原文）、`EditNote`、`Review`、`Home` |
+| `View` | 状态行（第几篇 / 第几段 / 键位）、笔记卡（标题 + 逐段正文，当前段落高亮并带走位焦点）、三档难度、动作行（归档 / 不再出现 / 推后 / 移出 / 编辑）、原文入口 |
 
 - 屏不读 store、不读时钟、不 import `internal/ui` 或兄弟屏；每次写回 `Deps`，App 在 UI 线程
   写库并 reload。
@@ -132,35 +132,30 @@ basic / cloze 卡面逐字冻结（缝 5）。
 | `E` | 摘录当前段落（制卡与否看勾选） |
 | `S` | 跳过：前进，不产生任何记录 |
 | `X` | 移出阅读队列 |
+| `A` | 归档：离开队列，仍可搜索、引用与制卡 |
+| `D` | 不再出现：离开今日，只能手动恢复 |
+| `P` | 推后：保持成员，到期推到下一次 |
 | `M` | 在笔记本里打开这篇笔记 |
 | `Esc` | 回到笔记本 |
 
-## 8. 双态入口
+## 8. 入口
 
-复习与阅读是同一个入口的两面：窗口顶部一条分段「复习 | 阅读」，右侧常驻「N 篇待读」。
-两个队列都占满窗口（不显示工具栏与笔记列表），分段是唯一的导航。阅读队列为 0 时仍然显示
-（`Nothing to read`）。命令面板另有「阅读队列」与「加入阅读队列」两条命令，后者作用于笔记本
-里打开的笔记——任意笔记都能进队列，入口就在用户已经在的地方。
+阅读与复习是六个区域里的两个：入口是「读」区的队列页与「忆」区的队列页，轨道与子导航常驻计数。阅读会话与复习会话全屏接管，`Esc` 回到进入处的控件。阅读队列为 0 时页面显示空态，并给出下一步。命令面板另有「阅读队列」与「加入阅读队列」两条命令，后者作用于笔记本里打开的笔记——任意笔记都能进队列，入口就在用户已经在的地方。
 
 ## 9. agent API
 
-只读暴露，加入队列是写：
+阅读的读写路由与完整形状见 [`agent-api.md`](agent-api.md)；这里只记阅读特有的口径：
 
-| 路由 | 说明 |
-|---|---|
-| `GET /v1/reading` | 阅读队列：笔记、标题、位置、到期、上次评分与次数 |
-| `GET /v1/reading/{id}` | 一条条目 + 它的事件（queued / reviewed / dropped，按序） |
-| `POST /v1/reading` | `{"note": "note_…", "at"?: RFC 3339}`，需 bearer token |
-| `DELETE /v1/reading` | 405：移出与写位置是窗口的 |
+- `GET /v1/reading` 与 `GET /v1/reading/{id}` 读队列与一条条目的事件；条目带 `status`、`archived`、`dismissed`、`events`。
+- `POST /v1/reading` 把笔记加入队列，需 bearer token。
+- `DELETE /v1/reading` 与位置写入都是 `405`：位置只由读者自己的会话写下，API 不暴露删除。
 
-`GET /v1/library` 的计数加 `reading`（今日待读）。API 仍不暴露删除，也不接受位置写入：
-位置只由读者自己的会话写下。完整路由表见 `docs/specs/agent-api.md`。
+`GET /v1/library` 的计数含 `reading`、`today`、`archived`、`unexcerpted`。
 
 ## 10. 插件
 
 - 没有新钩子：`deriveBlock` / `policy` / `summary` / `on_event` 契约不变，阅读不向插件开面。
-- 阅读事件广播进既有 `on_event`：`reading.recorded`、`reading.queued`、`reading.dropped`，
-  载荷仍是 `{kind, id}`（id 是笔记 ID），报告类插件据此统计阅读行为。
+- 阅读事件广播进既有 `on_event`：`reading.queued`、`reading.recorded`、`reading.dropped`，载荷是 `{kind, id}`（id 是笔记 ID）。`archived`、`dismissed`、`postponed` 也以 `reading.recorded` 广播，载荷不带终态名——插件今天只能看到「阅读记录了一条」，分不清是哪一种。
 - 调度插件（`review.schedule` 角色）v1 只作用于卡片；阅读节奏是宿主能力（§4）。
 
 ## 11. 统计、托盘与提醒
@@ -179,17 +174,19 @@ basic / cloze 卡面逐字冻结（缝 5）。
 | `internal/core/schedule/schedule.go` | `Kind`、`Event.Note/Position/Kind`、`Applier.Reading()`、`NewApplierFor`、`DefaultReadingParams` |
 | `internal/core/store/log.go` | 日志行的编码 / 解码（`kind`、`note`、`position`） |
 | `internal/core/store/reading.go` | `Reading`、`ReadingQueue`、`ReadingFor`、`ReadingPosition`、`AddToReading`、`RemoveFromReading`、`ReadNote` |
-| `internal/core/store/index.go` | `reading` 表（schema 9） |
+| `internal/core/store/index.go` | `reading` 表（schema 13） |
 | `internal/core/store/library.go` | `Excerpt`、重建与尾重放、阅读事件 |
 | `internal/core/queue/queue.go` | `Reading`、`ReadingCount` |
 | `internal/core/stats/stats.go` | `ForecastAll`、`ReadingForecast` |
 | `internal/core/excerpt.go` | `Excerpt`（块的文本形状） |
 | `internal/core/links.go` | 链接锚点：`[[标题#^块]]` |
 | `internal/ui/screens/reading/` | 阅读会话屏 |
+| `internal/ui/screens/read/` | 读区的队列页与归档页 |
 | `internal/ui/reading.go` | `Deps` 的实现、摘录、`loadReading` |
-| `internal/ui/view.go` | `queueView`：复习 \| 阅读 |
+| `internal/ui/area.go` | 六区、子导航与页面落点 |
+| `internal/ui/view.go` | 舞台按页面表分发 |
 | `internal/ui/window.go` | 读态键位 |
-| `internal/agentapi/server.go` | 三条路由、`readingJSON` |
+| `internal/agentapi/server.go` | 阅读路由与 `readingJSON` |
 | `internal/golden/golden.go` | `Excerpts` 段 |
 | `cmd/remit/` | 托盘标题 / 菜单项、提醒 |
 
@@ -207,8 +204,8 @@ basic / cloze 卡面逐字冻结（缝 5）。
 | 8 | 标消化难度 | 三档 → Again / Good / Easy | `TestReadingDifficultyRecordsThePosition`、`TestReadingDifficultyMovesTheDueDate` |
 | 9 | 跳过不产生失败记录 | `Advance(false)`，无日志 | `TestReadingSkipAndRemove` |
 | 10 | 移出阅读队列 | `dropped` 事件 | `TestReadingQueueIsMembership`、`TestReadingSkipAndRemove` |
-| 11 | 复习 \| 阅读切换 | `queueView` 分段 | `TestReadingQueueOnTheReviewScreen` |
-| 12 | 入口看到「N 篇待读」 | 分段行常驻计数 | `TestReadingQueueOnTheReviewScreen` |
+| 11 | 读区与忆区各有一个队列页 | `screens/read` 队列页；页面表 | `TestQueuePageListsWhatsDue` |
+| 12 | 入口看到「N 篇待读」 | 轨道 / 子导航计数 | `TestQueuePageListsWhatsDue`、`TestQueuePageActions` |
 | 13 | 一键跳到编辑态 | `Deps.EditNote` / `M` | `TestActionsReachTheApp` |
 | 14 | 摘录出现在原文反链 | 链接索引（标题匹配） | `TestExcerptMakesAChildNote`、`TestExcerptFromTheReadingScreen` |
 | 15 | 阅读量并入热力图与预测 | 同一份日志 + `ForecastAll` | `TestReadingJoinsTheHeatmapAndForecast`（`internal/core/stats`） |
@@ -220,7 +217,7 @@ basic / cloze 卡面逐字冻结（缝 5）。
 | 21 | 全键盘完成 | 读态键位表 | `TestReadingSessionWritesTheLog`（J 与数字键） |
 | 22 | 摘录后焦点回到位置附近 | `State.Excerpt` 取回焦点 | `TestExcerptLeavesTheReaderInPlace` |
 | 23 | 随语言设置显示中文 | 两份目录 | `TestChineseAtTheMinimumSize` |
-| 24 | 插件收到阅读事件 | `on_event` 三个 kind | `TestReadingEventsReachTheHandler` |
+| 24 | 插件收到阅读事件 | `on_event` 的阅读事件 | `TestReadingEventsReachTheHandler` |
 | 25 | 插件不为阅读学新钩子 | 无新钩子 | §10 |
 | 26 | 复用同一套 FSRS | `Step` / `Applier` | `TestReplayReading`、金标准 |
 | 27 | 帧不碰 store、帧内不调插件 | `Deps` + `loadReading` | 读态屏测试（无 store） |
@@ -268,4 +265,4 @@ basic / cloze 卡面逐字冻结（缝 5）。
    联动，也不读取调度插件的策略。
 7. **终态与推后是事件，不是文件操作**（§3）：`archived` / `dismissed` / `postponed` 追加进同一份
    日志，`postponed` 带 RFC 3339 的 `until`；读完不删源笔记，撤销仍只撤评分事件。口径见
-   [`ui-redesign-v2.md`](ui-redesign-v2.md) §1.12/§5.2 与 [ADR 0011](../adr/0011-library-format-v3.md)。
+   [ADR 0011](../adr/0011-library-format-v3.md)。

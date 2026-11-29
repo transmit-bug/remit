@@ -1,21 +1,26 @@
 # 应用级布局规则
 
-这套规则回答一个窗口怎么排，而不是某一屏怎么拼。屏只声明自己属于哪种骨架，
+这套规则回答一个窗口怎么排，而不是某一屏怎么拼。页面在 `pages.go` 声明自己的 `form`；
 宽度、居中、边距和最小窗口下的让位顺序都从 `internal/ui/design` 取。
 窗口的外壳（轨道 / 顶栏 / 子导航 / 状态行）由 `internal/ui/shell` 一次画完，屏不画边框。
 
-口径来源：`docs/specs/ui-redesign-v2.md` §2.1–§2.6、§7.4；实现在 `internal/ui/shell`。
+口径来源：`internal/ui/design/scale.go`、`internal/ui/shell/`；决定见
+[ADR 0013](adr/0013-ui-organization.md)。`form` 今天只是声明元数据，舞台还不按它排版（#251）。
+
+> 外壳形态另有 [ADR 0014](adr/0014-one-band-shell.md) 的一道上栏（52 DIP）；S1 尚未落地，
+> 本文按当前代码写四件套，S1 落地时改写 §2/§3。
 
 ## 1. 三种骨架
 
 | 骨架 | 用途 | 结构 |
 |---|---|---|
-| Paper | 笔记、统计、阅读、插件页 | `Scroll` → `Column(FillWidth, AlignItems Center, Padding)` → `Column(MaxWidth measure)` |
-| Workspace | 文档（写 / 分栏 / 读） | 纸面（居中 measure）+ 可选面板：舞台放得下纸面 + 面板 + 两条边时面板是 `PanelWidth` 的列（`ui.Row` + `ui.Divider`），放不下就是浮在纸上的 `ui.Overlay`；文档里没有笔记列 |
-| Session | 复习、阅读会话 | 一条居中的会话栏 + 一个 `Grow(1).Center()` 的舞台；舞台内容用同一 measure |
+| Paper `formPaper` | 笔记、统计、阅读、插件页 | `Scroll` → `Column(FillWidth, AlignItems Center, Padding)` → `Column(MaxWidth measure)` |
+| Workspace `formWorkspace` | 文档（写 / 分栏 / 读） | 纸面（居中 measure）+ 可选面板：舞台放得下纸面 + 面板 + 两条边时面板是 `PanelWidth` 的列（`ui.Row` + `ui.Divider`），放不下就是浮在纸上的 `ui.Overlay`；文档里没有笔记列 |
+| Split `formSplit` | 主从页（忆·类型） | 左侧 `NotesColumnWidth` 列 + 可拖中线 + 右侧正文（`ui.Split` / `SplitPercent`） |
 
 列表类页面（笔记、标签、资产、模板、摘录树、读队列、忆队列、卡片表、设置）是 Paper 骨架换一个
-measure（§2 的 `ListWidth` / `BrowseWidth` / `SettingsWidth`），不另立第四种骨架。
+measure（§2 的 `ListWidth` / `BrowseWidth` / `SettingsWidth`）。复习与阅读会话不是页面骨架：
+它们全屏接管，结构见 §4。
 
 全屏接管（`takingOver`：复习、阅读会话）与无库的欢迎页**不画外壳**，只保留会话自己的会话栏；
 设置区没有库也画外壳——它是 app 的页，不是库的页（`App.framed`，`internal/ui/view.go:63`）。
@@ -24,7 +29,7 @@ measure（§2 的 `ListWidth` / `BrowseWidth` / `SettingsWidth`），不另立�
 
 ## 2. 唯一宽度与高度来源
 
-宽度、高度、断点都是 `internal/ui/design/scale.go` 的语义常量（数值同 v2 §7.4）：
+宽度、高度、断点都是 `internal/ui/design/scale.go` 的语义常量：
 
 | 常量 | 值 | 用途 |
 |---|---:|---|
@@ -116,7 +121,7 @@ measure（§2 的 `ListWidth` / `BrowseWidth` / `SettingsWidth`），不另立�
 3. 子导航仍常驻，`ui.TabsBase` 自己横向滚动；没有子页的区域整行不建。
 4. 文档面板放不下就成 `ui.Overlay`（连 1024 都是这一档，见 §3）；S05 的笔记列表自成一页，文档里没有笔记列。
 5. 纸面：读写两态边距 48 → 20、标题降一档；measure 不缩。
-6. 编辑器纸面的块沟槽改到段落上方一行（v2 §2.5 ⑤，`compactBlockRow`），菜单高度按行下余量收，
+6. 编辑器纸面的块沟槽改到段落上方一行（`compactBlockRow`），菜单高度按行下余量收，
    不越出窗口底部。
 7. 复习四档评分排成两列，四档仍都在窗内且可点；再窄时才由组件自身换行。
 8. 浏览表宽于窗口时由页面自身滚动，不让整窗出现横向滚动。
