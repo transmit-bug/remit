@@ -139,7 +139,7 @@ func pluginsPage(c *ui.Context, s *State, d Deps, msgs locales.Messages, tk desi
 func pluginField(c *ui.Context, d Deps, tk design.Tokens, msgs locales.Messages, p Plugin, enable *enableRequest, opened *string) {
 	on := p.Enabled
 	name := p.Name
-	ui.Column(c).Key(p.Name).Gap(tk.SpaceXS).Children(func() {
+	ui.Column(c.Key(p.Name)).Gap(tk.SpaceXS).Children(func() {
 		ui.Row(c).Gap(tk.SpaceS).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, p.Name).Bold()
 			if p.Builtin {

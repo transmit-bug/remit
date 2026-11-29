@@ -224,7 +224,7 @@ func noteBody(c *ui.Context, s *State, note Note, cursor core.ID, narrow bool) {
 	if narrow {
 		pad = design.SpaceL
 	}
-	kit.StyleCard(c, ui.Column(c).Key(string(note.ID)).
+	kit.StyleCard(c, ui.Column(c.Key(string(note.ID))).
 		Padding(pad).Gap(design.SpaceS)).Children(func() {
 		ui.Text(c, note.Title).FontSize(design.TypeH2).Bold()
 		ui.Divider(c)
@@ -247,7 +247,7 @@ func noteBody(c *ui.Context, s *State, note Note, cursor core.ID, narrow bool) {
 func paragraph(c *ui.Context, s *State, block core.Block, current bool, number int, mark Mark) {
 	msgs := locales.In(c.Locale())
 	t := c.Theme()
-	face := ui.Column(c).Key(string(block.ID)).Padding(design.SpaceS, design.SpaceM).
+	face := ui.Column(c.Key(string(block.ID))).Padding(design.SpaceS, design.SpaceM).
 		Radius(design.RadiusControl).Label(msgs.ReadingParagraph(number))
 	if current {
 		face.Background(t.Surface).Border(design.Hairline, t.Accent).Bind(&s.cursor)
